@@ -13,6 +13,7 @@ using a provided list of truck stop prices. The routing API is called at most on
 - `docs/adr/` holds every design decision. Read the relevant ADRs before changing behaviour.
 - `docs/roadmap.md` tracks what is done, next and open. Update it at the end of a session.
 - `docs/dataset.md` documents the price list, with verified counts.
+- `CONTRIBUTING.md` defines how to commit. Read it before every commit.
 - Commands and layout will be added here once the skeleton exists (ADR 0015).
 
 ## Runtime (ADR 0015)
@@ -38,6 +39,20 @@ using a provided list of truck stop prices. The routing API is called at most on
 - **The author must be able to explain every line.** Prefer plain, readable code over clever
   code. No dependency without a reason recorded somewhere.
 - **No network in tests.** Routing responses are recorded fixtures.
+- **CI gates every release and runs exactly the local tests (ADR 0017).** `make test` is the
+  only way to run the suite, locally and in the `test` job of `ci`. Every new test must run under
+  `make test`, and pytest must discover it without editing the workflow. Never select or skip
+  tests in CI (`-k`, `-m`, `--deselect`, checks on `CI` or `GITHUB_ACTIONS`), never call `pytest`
+  from the workflow, never let a gating step fail (`continue-on-error`, `|| true`). Any check that
+  must block a release is a job in `ci.yml`, not a separate workflow. A red `ci` means no
+  release. `scripts/check-ci-policy.sh` enforces this in CI; run it before pushing changes to
+  workflows, the `Makefile` or tests. The only exception is the live routing smoke test, which
+  is not part of `make test` and does not gate releases.
+- **Coverage (ADR 0019).** Branch coverage: 100% on the core (refuelling algorithm, corridor and
+  linear referencing, address parsing and geolocation tiers, money calculations), 90% overall,
+  enforced inside `make test`. Thresholds never go down. A new core module joins
+  `COVERAGE_CORE_PATHS` in the commit that creates it. `# pragma: no cover` only with a reason on
+  the same line. Details in `CONTRIBUTING.md`.
 - **External services are used politely.** Nominatim and the public OSRM server: at most one
   request per second, an identifying User-Agent, results cached. Bulk data work happens
   offline in management commands, never inside a request.
@@ -46,12 +61,11 @@ using a provided list of truck stop prices. The routing API is called at most on
 - **Original work.** Do not copy code or structure from other public solutions to this
   exercise.
 - **Git.** Do not commit, push or create remotes unless asked.
-- **Commit messages (ADR 0016).** Conventional Commits in English:
-  `<type>(<scope>)!: <description>`, header up to 100 characters. `feat`, `fix`, `perf` and
-  `revert` produce a release, `refactor`, `docs`, `test`, `build`, `ci` and `chore` do not. A
-  malformed message is silently ignored by semantic-release, so get it right. No AI attribution
-  of any kind: no `Co-authored-by`, no session links, no "Generated with" lines.
-  `scripts/check-commit-message.sh` enforces this as a `commit-msg` hook
-  (`git config core.hooksPath .githooks`) and in CI.
+- **Read `CONTRIBUTING.md` before every commit.** It is the single source of truth for commit
+  messages (types, scopes, description, lengths, breaking changes, forbidden trailers). Read it
+  in full before writing the first commit of a session, and check the message against it before
+  each commit. A malformed message is silently ignored by semantic-release (ADR 0016). No AI
+  attribution of any kind, and never `--no-verify`. `scripts/check-commit-message.sh` enforces
+  the format as a `commit-msg` hook (`git config core.hooksPath .githooks`) and in CI.
 - **Releases are automatic.** Never create tags, GitHub releases or edit `CHANGELOG.md` by hand.
   After a release, `main` gets a `chore(release)` commit: pull before pushing again.
