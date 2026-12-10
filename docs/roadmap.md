@@ -3,55 +3,71 @@
 What is done, what is next, and what is still open. Updated at the end of every working
 session. Decisions live in [the ADRs](adr/README.md). This file only tracks work.
 
+Last updated: 2026-12-10.
+
 ## Open decisions
 
-- [x] Persistence and runtime: PostgreSQL and the app in Docker Compose, uv inside the image ([ADR 0015](adr/0015-persistence-and-runtime.md)).
-- [x] How geolocated points are verified: automated checks on all, manual review of flagged
-      cases, manual audit of a random sample per tier ([ADR 0004](adr/0004-tiered-station-geolocation.md)).
-- [x] Accept ADR 0004 as refined by the pilot: exit tier, intersection tier only without a
-      shared stretch, city fallback ([ADR 0004](adr/0004-tiered-station-geolocation.md)).
-- [x] OSM data source for the full extraction: a local Geofabrik extract (accepted),
-      not Overpass ([ADR 0004](adr/0004-tiered-station-geolocation.md)).
-- [x] Release automation: semantic-release and Conventional Commits ([ADR 0016](adr/0016-release-automation.md)).
 - [ ] Public deployment: provider, cost cap, rate limiting. Deferred to the end.
 
 ## Milestones
 
 ### M0. Foundations
+
+Done:
+
 - [x] `.gitignore`
-- [x] ADR process and first decisions recorded
-- [x] Dataset profile (`docs/dataset.md`)
-- [x] Git repository initialized, private remote `pjg09/optimal-fuel-stops` connected (no commits yet)
-- [ ] Project skeleton: Dockerfile, Compose with PostgreSQL, `pyproject.toml` and `uv.lock`,
-      Makefile, non-root user (ADR 0015)
-- [x] Release workflow, commit message check (hook and workflow), pinned tooling in `release/` (ADR 0016)
-- [x] CI workflow `ci`: commit messages, actionlint, shellcheck, ruff, all in pinned containers,
-      plus a weekly scheduled run (ADR 0014, ADR 0015)
-- [ ] First commit, then annotated tag `v0.0.1` on it and push both (ADR 0016)
-- [ ] Verify `ci` and the release workflow end to end on GitHub after the first push (ADR 0016)
-- [ ] Add the test suite to `ci` once the Django project exists (ADR 0014)
+- [x] ADR process and decisions 0001 to 0019 recorded
+- [x] Dataset profile and provenance (`docs/dataset.md`)
+- [x] Private repository `pjg09/optimal-fuel-stops`, first commit tagged `v0.0.1` (ADR 0016)
+- [x] `ci` workflow: commit messages, CI policy guard, actionlint, shellcheck, ruff, all in
+      pinned containers, plus a weekly scheduled run (ADR 0014, ADR 0015, ADR 0017)
+- [x] `release` workflow with semantic-release, pinned tooling in `release/` (ADR 0016)
+- [x] Commit message check as a `commit-msg` hook and in `ci`, `style` type added (ADR 0016, ADR 0018)
+- [x] `CONTRIBUTING.md`: commit format, splitting changes, tests and coverage
+- [x] CI policy guard `scripts/check-ci-policy.sh`: release gating, single test command,
+      coverage thresholds, ratchet and pragmas (ADR 0017, ADR 0019)
+- [x] `ci` and `release` verified on GitHub on the path that releases nothing (2026-12-10)
+
+Next, the project skeleton (ADR 0015):
+
+- [ ] Dockerfile (pinned Python image, non-root user with the host UID), Compose with PostgreSQL,
+      `pyproject.toml` and `uv.lock`, Django project with DRF and drf-spectacular
+- [ ] `Makefile` with one target per task (`up`, `test`, `lint`, `bench`, `mutation`, `smoke`)
+- [ ] `make test`: the whole suite under coverage, then `coverage report --fail-under` with
+      `COVERAGE_MIN` (90) overall and `COVERAGE_CORE_MIN` (100) on `COVERAGE_CORE_PATHS`
+      (ADR 0017, ADR 0019)
+- [ ] Coverage configuration in `pyproject.toml`: `branch = true`, exclusions with reasons (ADR 0019)
+- [ ] `test` job in `ci` that runs `make test` and writes the coverage table to the job summary
+      (ADR 0017, ADR 0019)
 - [ ] Dependabot for Docker, GitHub Actions, Python dependencies and npm in `release/`, weekly,
       ignoring `conventional-changelog-conventionalcommits` 10.x (ADR 0015, ADR 0016). The lint
       images in `ci.yml` (`docker run`) are not covered and are checked by hand
+- [ ] Commands and layout documented in `CLAUDE.md` and the README
 
 ### M1. Station data
+
 - [x] Geolocation pilot on 100 random stations, hit rate per tier ([report](geolocation-pilot.md))
-- [x] Price list copied to `data/` (SHA-256 `c704371f141ded9c54df6c32d488a0ba2ceb589f88c936c967daa5330e0cd241`)
+- [x] Price list committed in `data/` (SHA-256 `c704371f141ded9c54df6c32d488a0ba2ceb589f88c936c967daa5330e0cd241`)
 - [ ] Station import command (normalization rules of ADR 0003)
-- [ ] Geolocation command (tiers of ADR 0004) and committed output
+- [ ] Geofabrik US extract filtered locally with osmium, in a container (ADR 0004)
+- [ ] Geolocation command (tiers of ADR 0004, intersections only without a shared stretch) and
+      committed output with `location_precision`
 - [ ] Verification layer 1: automated checks on every station (ADR 0004)
-- [ ] Verification layer 2: manual review of every flagged station (ADR 0004)
+- [ ] Verification layer 2: manual review of every flagged station and shared-stretch case (ADR 0004)
 - [ ] Verification layer 3: manual audit of about 50 random stations per tier, accuracy with
       confidence interval in the README (ADR 0004)
 
 ### M2. Core
+
 - [ ] Place gazetteer and input parsing (ADR 0006)
 - [ ] Routing provider interface, OSRM adapter (ADR 0005)
 - [ ] Corridor filter and linear referencing (ADR 0009, ADR 0010)
 - [ ] Refuelling algorithm with property-based tests (ADR 0007, ADR 0008)
 - [ ] Greedy baseline and comparison
+- [ ] Each core module added to `COVERAGE_CORE_PATHS` in the commit that creates it (ADR 0019)
 
 ### M3. API
+
 - [ ] `GET /api/v1/route` with GeoJSON (ADR 0012)
 - [ ] `GET /api/v1/route/map` with Leaflet (ADR 0012)
 - [ ] Error mapping (ADR 0011)
@@ -59,13 +75,19 @@ session. Decisions live in [the ADRs](adr/README.md). This file only tracks work
 - [ ] Route cache and timings (ADR 0013)
 
 ### M4. Quality and delivery
-- [ ] CI running the full suite (ADR 0014)
-- [ ] Benchmark script and results in README
+
+- [ ] Smoke test against the live routing server: own command and manually triggered workflow,
+      not part of `make test`, not gating releases (ADR 0014, ADR 0017)
+- [ ] Mutation testing of the optimizer: `make mutation` and a manually triggered workflow, score
+      in the README with the date (ADR 0019)
+- [ ] Benchmark script and results in README (ADR 0013)
 - [ ] ORS `driving-hgv` adapter (ADR 0005)
-- [ ] README with key decisions table
+- [ ] README with key decisions table and ODbL attribution
 - [ ] Postman collection
 - [ ] Public deployment (if decided)
-- [ ] Final freshness pass on every pinned version (ADR 0015)
+- [ ] Final freshness pass on every pinned version, including the lint images (ADR 0015)
+- [ ] Release `1.0.0`: a commit whose `BREAKING CHANGE:` footer declares the API contract stable
+      (ADR 0016)
 
 ## Facts to verify before they are published
 
@@ -77,4 +99,12 @@ session. Decisions live in [the ADRs](adr/README.md). This file only tracks work
 - [ ] Wheels for every dependency on Python 3.15, else use 3.14 (ADR 0015)
 - [x] Size of the Geofabrik US extract: 12.3 GB on 2026-12-10 (ADR 0004)
 - [ ] osmium availability in a container (ADR 0004)
-- [ ] ODbL attribution text for OSM-derived data in the README (ADR 0004)
+- [ ] mutmut support for the project's Python version (ADR 0019)
+
+## Known gaps
+
+- The release path that publishes (tag, GitHub release, `CHANGELOG.md` commit) was verified
+  locally only. It is verified on GitHub with the first `feat` or `fix` (ADR 0016).
+- The coverage ratchet does not notice a module removed from `COVERAGE_CORE_PATHS`: the
+  threshold stays at 100% while the core shrinks. Code review has to catch it (ADR 0019).
+- `v0.0.1` is a tag without a GitHub release page.
