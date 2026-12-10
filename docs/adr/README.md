@@ -42,3 +42,4 @@ those answers and their trade-offs live.
 | [0018](0018-style-commit-type.md) | Add the `style` commit type | Accepted |
 | [0019](0019-test-coverage-policy.md) | Test coverage policy | Accepted |
 | [0020](0020-project-layout-and-runtime.md) | Project layout and runtime versions | Accepted |
+| [0021](0021-release-tooling-tested-in-ci.md) | Release tooling is tested in CI | Accepted |
