@@ -1,8 +1,11 @@
-# Continuous integration (ADR 0014).
+# Continuous integration (ADR 0014, ADR 0017).
 #
 # The release workflow waits for this workflow by its name, "ci" (ADR 0016): keep the name.
-# Every check runs in a pinned container, the same way it runs locally. The test suite joins
-# as a job once the Django project exists (ADR 0015).
+# Every check that must block a release is a job in this file, never in another workflow.
+# Tests run only through "make test", the same command used locally: no test lists, no
+# selection, no skipping in CI, no step allowed to fail. scripts/check-ci-policy.sh enforces it.
+# Every check runs in a pinned container, the same way it runs locally. The test job joins
+# once the Django project exists (ADR 0015).
 name: ci
 
 on:
@@ -54,6 +57,23 @@ jobs:
           fi
           scripts/check-commit-message.sh --range "$range"
 
+  ci-policy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the coverage ratchet compares with the base commit
+      - name: Check the CI and coverage policy (ADR 0017, ADR 0019)
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base="${PR_BASE:-$BEFORE}"
+          if [ "$base" = "0000000000000000000000000000000000000000" ]; then
+            base="" # first push of a branch: nothing to compare with
+          fi
+          POLICY_BASE="$base" scripts/check-ci-policy.sh
+
   lint-workflows:
     runs-on: ubuntu-24.04
     steps:
@@ -66,7 +86,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: shellcheck
-        run: docker run --rm -v "$PWD":/mnt -w /mnt "$SHELLCHECK_IMAGE" scripts/check-commit-message.sh .githooks/commit-msg
+        run: docker run --rm -v "$PWD":/mnt -w /mnt "$SHELLCHECK_IMAGE" scripts/check-commit-message.sh scripts/check-ci-policy.sh .githooks/commit-msg
 
   lint-python:
     runs-on: ubuntu-24.04
