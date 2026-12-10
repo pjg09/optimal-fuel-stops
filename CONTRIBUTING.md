@@ -174,6 +174,15 @@ attribution. It runs:
 - **in CI**, on every push and pull request, as the `commit-messages` job of `ci`. A failing
   message also blocks the release.
 
+## Automated commits
+
+Two kinds of commits are not written by hand:
+
+- `chore(release): X.Y.Z [skip ci]`, made by the release workflow ([After a release](#after-a-release)).
+- Dependency updates opened by Dependabot every week (`build(deps): bump ...`,
+  `ci(deps): bump ...`). They keep `dependabot[bot]` as their author: it is the only exception to
+  commits carrying the maintainer's identity. Merge them only with a green CI.
+
 ## After a release
 
 Each release adds a `chore(release): X.Y.Z [skip ci]` commit to `main`. Pull before pushing
