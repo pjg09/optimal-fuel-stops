@@ -1,0 +1,20 @@
+# Keep the build context small and never bake private or generated files into the image.
+.git
+.github
+.githooks
+.venv
+.env
+.env.*
+CLAUDE.local.md
+private/
+release/node_modules/
+data/raw/
+**/__pycache__/
+**/*.py[cod]
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.mypy_cache/
