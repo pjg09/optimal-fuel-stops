@@ -28,21 +28,22 @@ Done:
       coverage thresholds, ratchet and pragmas (ADR 0017, ADR 0019)
 - [x] `ci` and `release` verified on GitHub on the path that releases nothing (2026-12-10)
 
-Next, the project skeleton (ADR 0015):
+Project skeleton (ADR 0015, ADR 0020):
 
-- [ ] Dockerfile (pinned Python image, non-root user with the host UID), Compose with PostgreSQL,
-      `pyproject.toml` and `uv.lock`, Django project with DRF and drf-spectacular
-- [ ] `Makefile` with one target per task (`up`, `test`, `lint`, `bench`, `mutation`, `smoke`)
-- [ ] `make test`: the whole suite under coverage, then `coverage report --fail-under` with
-      `COVERAGE_MIN` (90) overall and `COVERAGE_CORE_MIN` (100) on `COVERAGE_CORE_PATHS`
-      (ADR 0017, ADR 0019)
-- [ ] Coverage configuration in `pyproject.toml`: `branch = true`, exclusions with reasons (ADR 0019)
-- [ ] `test` job in `ci` that runs `make test` and writes the coverage table to the job summary
-      (ADR 0017, ADR 0019)
-- [ ] Dependabot for Docker, GitHub Actions, Python dependencies and npm in `release/`, weekly,
-      ignoring `conventional-changelog-conventionalcommits` 10.x (ADR 0015, ADR 0016). The lint
-      images in `ci.yml` (`docker run`) are not covered and are checked by hand
-- [ ] Commands and layout documented in `CLAUDE.md` and the README
+- [x] Dockerfile (Python 3.15.3, uv 0.13.14, non-root user with the host UID), Compose with
+      PostgreSQL 19.0, `pyproject.toml` and `uv.lock`
+- [x] Django 6.1 project (`config/`, `api/`, `planner/`) with DRF, drf-spectacular and a health
+      endpoint, served by gunicorn
+- [x] `Makefile` as the only source of commands and tool images (`up`, `test`, `lint`, `format`,
+      `policy`, `lock`, `shell`, `hooks`)
+- [x] `make test`: suite under branch coverage, `COVERAGE_MIN` 90 overall and `COVERAGE_CORE_MIN`
+      100 on `planner/*`, gate proven to fail on an untested branch (ADR 0017, ADR 0019)
+- [x] `ci` jobs call `make` targets, plus a `test` job with the coverage table in the job summary
+- [x] Dependabot configured for uv, Docker, Compose, GitHub Actions and npm in `release/`,
+      ignoring `conventional-changelog-conventionalcommits` 10.x (ADR 0015, ADR 0016)
+- [x] Commands and layout in `CLAUDE.md` and the README, versions in `docs/runtime-versions.md`
+- [ ] Verify on GitHub: the `test` job, the first release (`0.1.0` from the health endpoint) and
+      that Dependabot reads every manifest (`compose.yaml` and `uv.lock` are not confirmed)
 
 ### M1. Station data
 
@@ -91,12 +92,14 @@ Next, the project skeleton (ADR 0015):
 
 ## Facts to verify before they are published
 
-- [ ] DRF and drf-spectacular support for Django 6.1 (ADR 0002)
+- [x] DRF and drf-spectacular support for Django 6.1: DRF declares it, drf-spectacular is proven
+      by tests (ADR 0020)
 - [ ] ORS free quota and `driving-hgv` availability (ADR 0005)
 - [ ] Gazetteer file, licence and size (ADR 0006)
 - [ ] Literature reference for the fixed-route algorithm (ADR 0007)
-- [ ] Dependabot support for `uv.lock` (ADR 0015)
-- [ ] Wheels for every dependency on Python 3.15, else use 3.14 (ADR 0015)
+- [ ] Dependabot updates `uv.lock` (the `uv` ecosystem is supported, the files it reads are not
+      confirmed) (ADR 0015)
+- [x] Wheels for every dependency on Python 3.15: all published (ADR 0020)
 - [x] Size of the Geofabrik US extract: 12.3 GB on 2026-12-10 (ADR 0004)
 - [ ] osmium availability in a container (ADR 0004)
 - [ ] mutmut support for the project's Python version (ADR 0019)
@@ -108,3 +111,5 @@ Next, the project skeleton (ADR 0015):
 - The coverage ratchet does not notice a module removed from `COVERAGE_CORE_PATHS`: the
   threshold stays at 100% while the core shrinks. Code review has to catch it (ADR 0019).
 - `v0.0.1` is a tag without a GitHub release page.
+- drf-spectacular and pytest-django do not declare support for Django 6.1. The tests prove they
+  work today. A break would show up in CI (ADR 0020).
