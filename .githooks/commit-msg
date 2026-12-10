@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Rejects commits whose message breaks the convention of ADR 0016.
+# Enable once per clone with: git config core.hooksPath .githooks
+exec "$(git rev-parse --show-toplevel)/scripts/check-commit-message.sh" "$1"
