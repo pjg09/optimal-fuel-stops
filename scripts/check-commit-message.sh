@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Validates commit messages against the project convention (ADR 0016):
-#   - Conventional Commits header: <type>(<scope>)!: <description>, at most 100 characters.
+# Validates commit messages against the project convention (ADR 0016, CONTRIBUTING.md):
+#   - Conventional Commits header: <type>(<scope>)!: <description>, at most 100 characters,
+#     no final period, followed by a blank line when there is a body.
 #   - No AI attribution: no Co-authored-by, Claude-Session or "Generated with" lines,
 #     and no session links.
 #
@@ -33,6 +34,14 @@ check_message() {
   fi
   if (( ${#header} > MAX_HEADER )); then
     echo "✗ ${label}: header is ${#header} characters long (max ${MAX_HEADER})" >&2
+    errors=$((errors + 1))
+  fi
+  if [[ "$header" == *. ]]; then
+    echo "✗ ${label}: description ends with a period" >&2
+    errors=$((errors + 1))
+  fi
+  if [[ -n "$(printf '%s\n' "$message" | sed -n '2p')" ]]; then
+    echo "✗ ${label}: the header must be followed by a blank line" >&2
     errors=$((errors + 1))
   fi
   if grep -Eiq "$FORBIDDEN_RE" <<< "$message"; then
