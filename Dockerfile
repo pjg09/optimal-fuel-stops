@@ -1,5 +1,5 @@
 # Application image (ADR 0015, ADR 0020). Every version is pinned; Dependabot proposes updates.
-FROM python:3.15.3-slim-trixie
+FROM python:3.16.0a2-slim-trixie
 
 COPY --from=ghcr.io/astral-sh/uv:0.13.14 /uv /uvx /usr/local/bin/
 
