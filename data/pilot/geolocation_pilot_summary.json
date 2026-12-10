@@ -1,0 +1,95 @@
+{
+  "address_class": {
+    "exit": 64,
+    "single_road": 18,
+    "intersection": 16,
+    "other": 1,
+    "mile_marker": 1
+  },
+  "centroid": {
+    "ok": 100
+  },
+  "centroid_state_mismatch": 0,
+  "exit_tier": {
+    "hits": 57,
+    "eligible": 64,
+    "rate": 0.891,
+    "ci95": [
+      0.791,
+      0.946
+    ]
+  },
+  "exit_failures": {
+    "no_junction_with_number": 6,
+    "number_found_on_other_highway": 1
+  },
+  "intersection_tier": {
+    "hits": 30,
+    "eligible": 40,
+    "rate": 0.75,
+    "ci95": [
+      0.598,
+      0.858
+    ]
+  },
+  "intersection_failures": {
+    "road_b_not_found": 6,
+    "road_a_not_found": 2,
+    "roads_do_not_meet": 2
+  },
+  "final_tier": {
+    "exit": 57,
+    "city": 30,
+    "intersection": 13
+  },
+  "located_km_from_centroid": {
+    "n": 70,
+    "median": 4.07,
+    "p90": 9.16,
+    "max": 33.05
+  },
+  "located_state_mismatch": 0,
+  "brand_confirmation": {
+    "exit": {
+      "located": 57,
+      "evidence_unavailable": 0,
+      "confirmed_within_m": 1500,
+      "confirmed": 30,
+      "same_brand_within_3km": 32
+    },
+    "intersection": {
+      "located": 13,
+      "evidence_unavailable": 0,
+      "confirmed_within_m": 1500,
+      "confirmed": 6,
+      "same_brand_within_3km": 7
+    }
+  },
+  "true_station_km_from_centroid": {
+    "n": 36,
+    "median": 4.43,
+    "p90": 16.85,
+    "max": 32.87
+  },
+  "exit_vs_intersection": {
+    "both_hit": 17,
+    "agree_within_m": 1500,
+    "agree": 15,
+    "median_m": 85
+  },
+  "flags": {
+    "exit_multiple_clusters": 3,
+    "exit_suffix_mismatch": 1,
+    "intersection_multiple_clusters": 1,
+    "intersection_shared_stretch": 9
+  },
+  "sample": {
+    "seed": 20261210,
+    "size": 100,
+    "population": 6626
+  },
+  "live_calls": {
+    "nominatim": 0,
+    "overpass": 4
+  }
+}
