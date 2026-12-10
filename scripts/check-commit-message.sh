@@ -9,7 +9,7 @@
 #   scripts/check-commit-message.sh --range <rev-range> # in CI, e.g. origin/main..HEAD
 set -euo pipefail
 
-TYPES='feat|fix|perf|revert|refactor|docs|test|build|ci|chore'
+TYPES='feat|fix|perf|revert|refactor|style|docs|test|build|ci|chore'
 HEADER_RE="^(${TYPES})(\([a-z0-9][a-z0-9-]*\))?!?: [^ ]"
 GIT_DEFAULT_RE='^(Merge |Revert ")'  # messages git writes itself
 FORBIDDEN_RE='^[[:space:]]*(co-authored-by|claude-session|generated[- ]with)[[:space:]]*:|claude\.ai/code|generated with \[?claude'

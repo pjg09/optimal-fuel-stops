@@ -38,6 +38,11 @@
               "hidden": true
             },
             {
+              "type": "style",
+              "section": "Style",
+              "hidden": true
+            },
+            {
               "type": "docs",
               "section": "Documentation",
               "hidden": true
