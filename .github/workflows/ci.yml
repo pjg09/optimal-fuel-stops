@@ -2,10 +2,9 @@
 #
 # The release workflow waits for this workflow by its name, "ci" (ADR 0016): keep the name.
 # Every check that must block a release is a job in this file, never in another workflow.
-# Tests run only through "make test", the same command used locally: no test lists, no
-# selection, no skipping in CI, no step allowed to fail. scripts/check-ci-policy.sh enforces it.
-# Every check runs in a pinned container, the same way it runs locally. The test job joins
-# once the Django project exists (ADR 0015).
+# Every job runs a Makefile target, the same command used locally: tool versions live in the
+# Makefile only. Tests run through "make test": no test lists, no selection, no skipping in CI,
+# no step allowed to fail. scripts/check-ci-policy.sh enforces it.
 name: ci
 
 on:
@@ -24,14 +23,17 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-env:
-  # Pinned tool images. Dependabot does not see images used through "docker run", so these
-  # are checked by hand in the freshness passes of ADR 0015.
-  ACTIONLINT_IMAGE: rhysd/actionlint:1.7.12
-  SHELLCHECK_IMAGE: koalaman/shellcheck:v0.12.0
-  RUFF_IMAGE: ghcr.io/astral-sh/ruff:0.17.7
-
 jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Test suite with coverage thresholds
+        run: make test
+      - name: Coverage table in the job summary
+        if: success() || failure()
+        run: make coverage-markdown >> "$GITHUB_STEP_SUMMARY"
+
   commit-messages:
     # semantic-release ignores a malformed message silently. This makes it visible (ADR 0016).
     if: github.event_name == 'push' || github.event_name == 'pull_request'
@@ -72,27 +74,22 @@ jobs:
           if [ "$base" = "0000000000000000000000000000000000000000" ]; then
             base="" # first push of a branch: nothing to compare with
           fi
-          POLICY_BASE="$base" scripts/check-ci-policy.sh
-
-  lint-workflows:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: actionlint
-        run: docker run --rm -v "$PWD":/repo -w /repo "$ACTIONLINT_IMAGE" -no-color
-
-  lint-shell:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: shellcheck
-        run: docker run --rm -v "$PWD":/mnt -w /mnt "$SHELLCHECK_IMAGE" scripts/check-commit-message.sh scripts/check-ci-policy.sh .githooks/commit-msg
+          POLICY_BASE="$base" make policy
 
   lint-python:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: ruff check
-        run: docker run --rm -e RUFF_NO_CACHE=true -v "$PWD":/io -w /io "$RUFF_IMAGE" check --target-version py315 .
-      - name: ruff format
-        run: docker run --rm -e RUFF_NO_CACHE=true -v "$PWD":/io -w /io "$RUFF_IMAGE" format --check --target-version py315 .
+      - run: make lint-python
+
+  lint-shell:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: make lint-shell
+
+  lint-workflows:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: make lint-workflows
