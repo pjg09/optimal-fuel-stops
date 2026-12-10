@@ -36,8 +36,9 @@ those answers and their trade-offs live.
 | [0012](0012-api-contract-and-map-output.md) | API contract and map output | Accepted |
 | [0013](0013-caching-and-latency-measurement.md) | Caching and latency measurement | Accepted |
 | [0014](0014-testing-strategy-and-ci.md) | Testing strategy and CI | Accepted |
-| [0015](0015-persistence-and-runtime.md) | Persistence and runtime environment | Accepted |
+| [0015](0015-persistence-and-runtime.md) | Persistence and runtime environment | Accepted, amended by 0020 |
 | [0016](0016-release-automation.md) | Release automation with semantic-release and Conventional Commits | Accepted, amended by 0018 |
 | [0017](0017-ci-gates-every-release.md) | CI gates every release, with the same test command as local development | Accepted |
 | [0018](0018-style-commit-type.md) | Add the `style` commit type | Accepted |
 | [0019](0019-test-coverage-policy.md) | Test coverage policy | Accepted |
+| [0020](0020-project-layout-and-runtime.md) | Project layout and runtime versions | Accepted |

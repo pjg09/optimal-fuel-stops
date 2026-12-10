@@ -1,6 +1,6 @@
 # 0015. Persistence and runtime environment
 
-- Status: Accepted
+- Status: Accepted, amended by [0020](0020-project-layout-and-runtime.md) (where version checks are recorded)
 - Date: 2026-12-10
 
 ## Context
