@@ -21,6 +21,11 @@ updates:
     commit-message:
       prefix: build
       include: scope
+    ignore:
+      # Patch releases only. A new Python minor (including its alphas, which Dependabot proposed
+      # on 2026-12-10) is adopted on purpose in a freshness pass (ADR 0015).
+      - dependency-name: python
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
 
   - package-ecosystem: docker-compose
     directory: /
@@ -30,6 +35,10 @@ updates:
     commit-message:
       prefix: build
       include: scope
+    ignore:
+      # A PostgreSQL major upgrade needs a data migration (pg_upgrade): never an automatic bump.
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
@@ -52,4 +61,8 @@ updates:
       # Preset 10.x needs conventional-changelog-writer 9, which the stable semantic-release
       # plugins do not load yet: the release notes would break (ADR 0016).
       - dependency-name: conventional-changelog-conventionalcommits
+        update-types: ["version-update:semver-major"]
+      # semantic-release 26 depends on beta versions of its own plugins (checked 2026-12-10).
+      # Remove this rule when its plugins have stable releases (ADR 0016).
+      - dependency-name: semantic-release
         update-types: ["version-update:semver-major"]
