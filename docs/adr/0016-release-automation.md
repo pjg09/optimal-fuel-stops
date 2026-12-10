@@ -1,6 +1,6 @@
 # 0016. Release automation with semantic-release and Conventional Commits
 
-- Status: Accepted
+- Status: Accepted, amended by [0018](0018-style-commit-type.md) (commit types)
 - Date: 2026-12-10
 
 ## Context

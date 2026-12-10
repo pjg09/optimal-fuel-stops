@@ -13,7 +13,8 @@ those answers and their trade-offs live.
 3. At least two real options, each with its cost. A strawman option does not count.
 4. A new ADR starts as `Proposed`. Only the project author moves it to `Accepted`.
 5. An `Accepted` ADR is not edited. If the decision changes, a new ADR supersedes it and the
-   old one only gets its status line changed to `Superseded by NNNN`.
+   old one only gets its status line changed to `Superseded by NNNN`. If only part of it
+   changes, the new ADR amends it and the old status line becomes `Accepted, amended by NNNN`.
 6. Facts are verified before they are written down, with the date of the check. Anything not
    verified is marked as such.
 
@@ -36,5 +37,6 @@ those answers and their trade-offs live.
 | [0013](0013-caching-and-latency-measurement.md) | Caching and latency measurement | Accepted |
 | [0014](0014-testing-strategy-and-ci.md) | Testing strategy and CI | Accepted |
 | [0015](0015-persistence-and-runtime.md) | Persistence and runtime environment | Accepted |
-| [0016](0016-release-automation.md) | Release automation with semantic-release and Conventional Commits | Accepted |
+| [0016](0016-release-automation.md) | Release automation with semantic-release and Conventional Commits | Accepted, amended by 0018 |
 | [0017](0017-ci-gates-every-release.md) | CI gates every release, with the same test command as local development | Accepted |
+| [0018](0018-style-commit-type.md) | Add the `style` commit type | Accepted |
