@@ -16,7 +16,7 @@ Last updated: 2026-12-10.
 Done:
 
 - [x] `.gitignore`
-- [x] ADR process and decisions 0001 to 0019 recorded
+- [x] ADR process and decisions 0001 to 0021 recorded
 - [x] Dataset profile and provenance (`docs/dataset.md`)
 - [x] Private repository `pjg09/optimal-fuel-stops`, first commit tagged `v0.0.1` (ADR 0016)
 - [x] `ci` workflow: commit messages, CI policy guard, actionlint, shellcheck, ruff, all in
@@ -39,11 +39,18 @@ Project skeleton (ADR 0015, ADR 0020):
 - [x] `make test`: suite under branch coverage, `COVERAGE_MIN` 90 overall and `COVERAGE_CORE_MIN`
       100 on `planner/*`, gate proven to fail on an untested branch (ADR 0017, ADR 0019)
 - [x] `ci` jobs call `make` targets, plus a `test` job with the coverage table in the job summary
-- [x] Dependabot configured for uv, Docker, Compose, GitHub Actions and npm in `release/`,
-      ignoring `conventional-changelog-conventionalcommits` 10.x (ADR 0015, ADR 0016)
+- [x] Dependabot configured for uv, Docker, Compose, GitHub Actions and npm in `release/`.
+      It ignores Python minor upgrades, PostgreSQL majors, semantic-release 26 and the preset
+      10.x (ADR 0015, ADR 0016). Its first two pull requests (#1 Python 3.16 alpha, #2
+      semantic-release 26) were closed for those reasons
 - [x] Commands and layout in `CLAUDE.md` and the README, versions in `docs/runtime-versions.md`
-- [ ] Verify on GitHub: the `test` job, the first release (`0.1.0` from the health endpoint) and
-      that Dependabot reads every manifest (`compose.yaml` and `uv.lock` are not confirmed)
+- [x] `test` job verified on GitHub (2026-12-10)
+- [x] First release `v0.1.0` (health endpoint). The automatic run failed pushing a git note,
+      after the tag and the `CHANGELOG.md` commit; the GitHub release and the note were completed
+      by hand (2026-12-10)
+- [x] `release-check` job: real releases against a local remote with the pinned tooling (ADR 0021)
+- [ ] Confirm Dependabot reads `compose.yaml` and `uv.lock` (it already read the Dockerfile and
+      `release/package.json`)
 
 ### M1. Station data
 
@@ -97,8 +104,8 @@ Project skeleton (ADR 0015, ADR 0020):
 - [ ] ORS free quota and `driving-hgv` availability (ADR 0005)
 - [ ] Gazetteer file, licence and size (ADR 0006)
 - [ ] Literature reference for the fixed-route algorithm (ADR 0007)
-- [ ] Dependabot updates `uv.lock` (the `uv` ecosystem is supported, the files it reads are not
-      confirmed) (ADR 0015)
+- [ ] Dependabot updates `uv.lock` and `compose.yaml` (both ecosystems are supported, the files
+      they read are not confirmed) (ADR 0015)
 - [x] Wheels for every dependency on Python 3.15: all published (ADR 0020)
 - [x] Size of the Geofabrik US extract: 12.3 GB on 2026-12-10 (ADR 0004)
 - [ ] osmium availability in a container (ADR 0004)
@@ -106,8 +113,9 @@ Project skeleton (ADR 0015, ADR 0020):
 
 ## Known gaps
 
-- The release path that publishes (tag, GitHub release, `CHANGELOG.md` commit) was verified
-  locally only. It is verified on GitHub with the first `feat` or `fix` (ADR 0016).
+- The first automatic release failed pushing `refs/notes/semantic-release-v0.1.0` ("remote
+  rejected ... (failed)"). The same push works in the author's other repository with the same
+  tooling, so it looks transient, but that is not proven. Watch the next release (ADR 0021).
 - The coverage ratchet does not notice a module removed from `COVERAGE_CORE_PATHS`: the
   threshold stays at 100% while the core shrinks. Code review has to catch it (ADR 0019).
 - `v0.0.1` is a tag without a GitHub release page.

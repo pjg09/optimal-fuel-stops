@@ -37,6 +37,7 @@ Every task is a `make` target and runs in a container. CI calls the same targets
 | `make lint` | ruff, shellcheck and actionlint |
 | `make format` | ruff format (commit the result as a separate `style` commit) |
 | `make policy` | CI and coverage policy guard |
+| `make release-check` | Real releases against a local remote with the pinned release tooling |
 | `make lock` | Update `uv.lock` after editing dependencies in `pyproject.toml` |
 | `make shell` | Bash in a new app container (`python manage.py ...` from there) |
 | `make hooks` | Enable the commit message hook in a fresh clone |

@@ -20,7 +20,7 @@ and whenever a version changes.
 | ruff | 0.17.7 | `Makefile` | 2026-12-10 |
 | shellcheck | 0.12.0 | `Makefile` | 2026-12-10 |
 | actionlint | 1.7.12 | `Makefile` | 2026-12-10 |
-| Node (release tooling) | 26.15.0 | `release.yml` | 2026-12-10 |
+| Node (release tooling) | 26.15.0 | `release.yml` (setup-node) and `Makefile` (`NODE_IMAGE`): change both together | 2026-12-10 |
 | semantic-release | 25.0.9 (26.x depends on beta plugins) | `release/package-lock.json` | 2026-12-10 |
 | actions/checkout | 7.0.1 (SHA pinned) | workflows | 2026-12-10 |
 | actions/setup-node | 7.2.0 (SHA pinned) | `release.yml` | 2026-12-10 |
