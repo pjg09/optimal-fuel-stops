@@ -34,6 +34,14 @@ jobs:
         if: success() || failure()
         run: make coverage-markdown >> "$GITHUB_STEP_SUMMARY"
 
+  release-check:
+    # The release tooling only runs after ci passes, so ci tests it here first (ADR 0021).
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Real releases against a local remote with the pinned tooling
+        run: make release-check
+
   commit-messages:
     # semantic-release ignores a malformed message silently. This makes it visible (ADR 0016).
     if: github.event_name == 'push' || github.event_name == 'pull_request'

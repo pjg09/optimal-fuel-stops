@@ -19,16 +19,17 @@ COVERAGE_CORE_PATHS := planner/*
 
 # Pinned tool images (ADR 0015). Dependabot does not see them: check them by hand.
 UV_IMAGE := ghcr.io/astral-sh/uv:0.13.14-python3.15-trixie-slim
+NODE_IMAGE := node:26.15.0
 RUFF_IMAGE := ghcr.io/astral-sh/ruff:0.17.7
 SHELLCHECK_IMAGE := koalaman/shellcheck:v0.12.0
 ACTIONLINT_IMAGE := rhysd/actionlint:1.7.12
 
 SHELL_SCRIPTS := scripts/check-commit-message.sh scripts/check-ci-policy.sh \
-	.githooks/commit-msg docker/entrypoint.sh
+	scripts/check-release.sh .githooks/commit-msg docker/entrypoint.sh
 TOOL := docker run --rm --user $(HOST_UID):$(HOST_GID) -v $(CURDIR):/repo -w /repo
 
 .PHONY: help up down logs shell test coverage-markdown lock lint lint-python lint-shell \
-	lint-workflows format policy hooks
+	lint-workflows format policy release-check hooks
 
 help: ## List the available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -71,6 +72,9 @@ format: ## Format Python code (commit the result as a separate style commit)
 
 policy: ## Check the CI and coverage policy (ADR 0017, ADR 0019)
 	scripts/check-ci-policy.sh
+
+release-check: ## Test the pinned release tooling end to end against a local remote (ADR 0021)
+	$(TOOL) -e HOME=/tmp -e npm_config_update_notifier=false $(NODE_IMAGE) scripts/check-release.sh
 
 hooks: ## Enable the commit message hook in this clone
 	git config core.hooksPath .githooks
