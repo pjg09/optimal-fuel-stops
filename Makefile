@@ -1,0 +1,76 @@
+# One command per task (ADR 0015). CI runs these same targets, never its own commands (ADR 0017).
+# Everything runs in containers: the only requirement on the host is Docker.
+
+SHELL := /bin/bash
+.DEFAULT_GOAL := help
+
+# The app container runs with the host's UID and GID (see the Dockerfile).
+export HOST_UID := $(shell id -u)
+export HOST_GID := $(shell id -g)
+
+COMPOSE := docker compose
+RUN := $(COMPOSE) run --rm --build -T app
+
+# Coverage thresholds (ADR 0019). They can go up, never down: CI compares them with the base
+# commit. A new core module joins COVERAGE_CORE_PATHS in the commit that creates it.
+COVERAGE_MIN := 90
+COVERAGE_CORE_MIN := 100
+COVERAGE_CORE_PATHS := planner/*
+
+# Pinned tool images (ADR 0015). Dependabot does not see them: check them by hand.
+UV_IMAGE := ghcr.io/astral-sh/uv:0.13.14-python3.15-trixie-slim
+RUFF_IMAGE := ghcr.io/astral-sh/ruff:0.17.7
+SHELLCHECK_IMAGE := koalaman/shellcheck:v0.12.0
+ACTIONLINT_IMAGE := rhysd/actionlint:1.7.12
+
+SHELL_SCRIPTS := scripts/check-commit-message.sh scripts/check-ci-policy.sh \
+	.githooks/commit-msg docker/entrypoint.sh
+TOOL := docker run --rm --user $(HOST_UID):$(HOST_GID) -v $(CURDIR):/repo -w /repo
+
+.PHONY: help up down logs shell test coverage-markdown lock lint lint-python lint-shell \
+	lint-workflows format policy hooks
+
+help: ## List the available targets
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
+
+up: ## Build and start the API (http://localhost:8000/api/v1/docs) and its database
+	$(COMPOSE) up --build
+
+down: ## Stop the containers (the database volume is kept)
+	$(COMPOSE) down
+
+logs: ## Follow the logs of the running containers
+	$(COMPOSE) logs --follow
+
+shell: ## Open a shell in a new app container
+	$(COMPOSE) run --rm --build app bash
+
+test: ## Run the whole test suite with coverage thresholds (ADR 0017, ADR 0019)
+	$(RUN) sh -c 'coverage run -m pytest && coverage report --fail-under=$(COVERAGE_MIN) && coverage report --include="$(COVERAGE_CORE_PATHS)" --fail-under=$(COVERAGE_CORE_MIN)'
+
+coverage-markdown: ## Print the coverage table of the last test run as Markdown
+	@$(COMPOSE) run --rm --no-deps -T app coverage report --format=markdown 2>/dev/null
+
+lock: ## Update uv.lock after changing dependencies in pyproject.toml
+	$(TOOL) -e UV_CACHE_DIR=/tmp/uv-cache $(UV_IMAGE) uv lock
+
+lint: lint-python lint-shell lint-workflows ## Run every linter
+
+lint-python: ## Lint and check the formatting of Python code
+	$(TOOL) -e RUFF_NO_CACHE=true $(RUFF_IMAGE) check .
+	$(TOOL) -e RUFF_NO_CACHE=true $(RUFF_IMAGE) format --check .
+
+lint-shell: ## Lint the shell scripts
+	$(TOOL) $(SHELLCHECK_IMAGE) $(SHELL_SCRIPTS)
+
+lint-workflows: ## Lint the GitHub Actions workflows
+	$(TOOL) $(ACTIONLINT_IMAGE) -no-color
+
+format: ## Format Python code (commit the result as a separate style commit)
+	$(TOOL) -e RUFF_NO_CACHE=true $(RUFF_IMAGE) format .
+
+policy: ## Check the CI and coverage policy (ADR 0017, ADR 0019)
+	scripts/check-ci-policy.sh
+
+hooks: ## Enable the commit message hook in this clone
+	git config core.hooksPath .githooks
