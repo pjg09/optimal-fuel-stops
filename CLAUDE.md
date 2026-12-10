@@ -14,17 +14,44 @@ using a provided list of truck stop prices. The routing API is called at most on
 - `docs/roadmap.md` tracks what is done, next and open. Update it at the end of a session.
 - `docs/dataset.md` documents the price list, with verified counts.
 - `CONTRIBUTING.md` defines how to commit. Read it before every commit.
-- Commands and layout will be added here once the skeleton exists (ADR 0015).
+- `docs/runtime-versions.md` lists every pinned version with the date it was checked.
 
-## Runtime (ADR 0015)
+## Layout (ADR 0020)
+
+- `config/`: Django settings (from environment variables), root URLs, WSGI and ASGI entry points.
+- `api/`: the HTTP layer only (views, serializers). No business logic.
+- `planner/`: the core logic in plain Python, no Django imports. 100% branch coverage.
+- `tests/`: mirrors the packages it tests. pytest discovers everything under it.
+- Domain Django apps (`stations/`, `places/`, `routing/`) are added with their milestone.
+- `scripts/`: one-off tooling (the geolocation pilot) and the CI checks.
+- `release/`: pinned Node tooling for semantic-release. Not part of the application.
+
+## Commands
+
+Every task is a `make` target and runs in a container. CI calls the same targets.
+
+| Command | What it does |
+|---|---|
+| `make up` | Build and start the API (`http://localhost:8000/api/v1/docs`) and PostgreSQL |
+| `make test` | Whole suite with coverage thresholds (the release gate) |
+| `make lint` | ruff, shellcheck and actionlint |
+| `make format` | ruff format (commit the result as a separate `style` commit) |
+| `make policy` | CI and coverage policy guard |
+| `make lock` | Update `uv.lock` after editing dependencies in `pyproject.toml` |
+| `make shell` | Bash in a new app container (`python manage.py ...` from there) |
+| `make hooks` | Enable the commit message hook in a fresh clone |
+
+## Runtime (ADR 0015, ADR 0020)
 
 - Everything runs in Docker Compose: the app and PostgreSQL. `docker compose up` is the single
   entry point, and `make` targets wrap every task. Do not add a second way to run the project.
-- Dependencies live in `pyproject.toml` and `uv.lock`. Change them with uv and rebuild the image.
+- Dependencies live in `pyproject.toml` and `uv.lock`. Change them, run `make lock`, and commit
+  both files together.
 - Pin exact versions: base images with patch version, the uv image, PostgreSQL, Python packages
-  through the lock file. Never use `latest` tags.
+  through the lock file, tool images in the `Makefile`. Never use `latest` tags.
 - Use the newest stable Python and PostgreSQL that every dependency supports. When touching the
-  runtime, re-check against endoflife.date and PyPI and record the date in ADR 0015.
+  runtime, re-check against endoflife.date and PyPI and record the date in
+  `docs/runtime-versions.md`.
 - A deprecated, end-of-life or outdated runtime component is a bug: fix it or raise it, do not
   work around it.
 
