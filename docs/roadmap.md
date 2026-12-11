@@ -48,6 +48,8 @@ Project skeleton (ADR 0015, ADR 0020):
 - [x] First release `v0.1.0` (health endpoint). The automatic run failed pushing a git note,
       after the tag and the `CHANGELOG.md` commit; the GitHub release and the note were completed
       by hand (2026-12-10)
+- [x] Release `v0.2.0` (stations with their locations) ran end to end with no manual step,
+      git note included: the `v0.1.0` failure did not repeat (2026-12-11)
 - [x] `release-check` job: real releases against a local remote with the pinned tooling (ADR 0021)
 - [ ] Confirm Dependabot reads `compose.yaml` and `uv.lock` (it already read the Dockerfile and
       `release/package.json`)
@@ -126,9 +128,6 @@ Project skeleton (ADR 0015, ADR 0020):
 - `make locate-stations` takes 11 minutes on one core. Acceptable for an offline step, not
   optimised further.
 
-- The first automatic release failed pushing `refs/notes/semantic-release-v0.1.0` ("remote
-  rejected ... (failed)"). The same push works in the author's other repository with the same
-  tooling, so it looks transient, but that is not proven. Watch the next release (ADR 0021).
 - The coverage ratchet does not notice a module removed from `COVERAGE_CORE_PATHS`: the
   threshold stays at 100% while the core shrinks. Code review has to catch it (ADR 0019).
 - `v0.0.1` is a tag without a GitHub release page.
