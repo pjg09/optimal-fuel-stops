@@ -112,9 +112,6 @@ def world(tmp_path):
     (data / "geolocation" / "overrides.csv").write_text(
         "opis_id,latitude,longitude,location_precision,reason\n"
     )
-    (data / "geolocation" / "audit.csv").write_text(
-        "opis_id,verdict,note\n1,correct,seen\n"
-    )
     for name, lines in LAYERS.items():
         (osm / f"us-test.{name}.geojsonseq").write_text("\n".join(lines) + "\n")
     return data, osm
@@ -164,14 +161,15 @@ def test_it_writes_the_locations_and_the_review_files(world):
     assert [row["flags"] for row in read_csv(data / "geolocation" / "review.csv")] == [
         "city_not_found"
     ]
-    assert [
-        row["opis_id"] for row in read_csv(data / "geolocation" / "audit_sample.csv")
-    ] == ["1"]
     summary = json.loads((data / "geolocation" / "summary.json").read_text())
     assert summary["osm_snapshot"] == "us-test"
     assert summary["location_precision"] == {"city": 2, "exit": 1, "none": 1}
-    assert summary["audit"]["exit"]["correct"] == 1
-    assert "1 stations flagged for review." in output
+    assert summary["evidence"]["exit"] == {
+        "stations": 1,
+        "fuel_within_1500_m": 1,
+        "brand_within_1500_m": 1,
+    }
+    assert "1 stations carry at least one flag." in output
 
 
 def test_it_asks_for_the_osm_extract_when_a_layer_is_missing(world):

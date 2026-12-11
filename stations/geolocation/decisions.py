@@ -1,13 +1,15 @@
-"""Which point each station gets, and the checks of verification layer 1 (ADR 0004, ADR 0023).
+"""Which point each station gets, and the checks of verification layer 1 (ADR 0004, ADR 0023,
+ADR 0024).
 
 The exit tier wins, then the intersection tier, then the city point. A tier's point is dropped,
-and the station flagged for review, when:
+and the station flagged, when:
 
 - it falls outside the station's state,
 - it is an intersection of two roads that share a stretch (the pilot found those off by up to
-  33 km),
+  33 km), unless an OSM fuel station of the station's brand lies within 1.5 km of it,
 - both tiers found a point and they are more than 1.5 km apart (the pilot found them within
-  155 m whenever the roads do not share a stretch): one of them is wrong, and nothing says which.
+  155 m whenever the roads do not share a stretch). When a fuel station of the brand lies within
+  1.5 km of exactly one of the two points, that point is kept. Otherwise both are dropped.
 
 Problems of the intersection are not flagged when the station gets its exit point: they do not
 change its point. Other checks only flag the station for review and keep its point: a point far
@@ -33,6 +35,9 @@ AGREEMENT_M = 1_500
 # The stations the pilot confirmed by brand were a median 4.4 km from their city, at most 32.9.
 FAR_FROM_CITY_M = 25_000
 FUEL_NEARBY_M = 1_500
+BRAND_CONFIRMS_M = (
+    1_500  # a fuel station of the brand this close confirms a tier's point
+)
 
 
 class Precision(StrEnum):
@@ -55,8 +60,14 @@ def decide(
     city: CityPoint | None,
     city_status: str,
     in_state: Callable[[float, float], bool],
+    exit_brand_m: float | None = None,
+    intersection_brand_m: float | None = None,
 ) -> Decision:
-    """Choose the point of one station. `in_state(lat, lon)` tests the station's own state."""
+    """Choose the point of one station.
+
+    `in_state(lat, lon)` tests the station's own state. `exit_brand_m` and `intersection_brand_m`
+    are the distances from each tier's point to the nearest OSM fuel station of the brand.
+    """
     if city is None:
         return Decision(None, None, None, (f"city_{city_status}",))
 
@@ -69,11 +80,23 @@ def decide(
     )
     if "shared_stretch" in intersection_result.notes:
         intersection_flags.append("shared_stretch")
-        intersection_point = None
+        if _confirmed(intersection_brand_m):
+            intersection_flags.append("brand_confirms_intersection")
+        else:
+            intersection_point = None
     both_found = exit_point is not None and intersection_point is not None
     if both_found and haversine_m(*exit_point, *intersection_point) > AGREEMENT_M:
         flags.append("tiers_disagree")
-        exit_point = intersection_point = None
+        exit_confirmed = _confirmed(exit_brand_m)
+        intersection_confirmed = _confirmed(intersection_brand_m)
+        if exit_confirmed and not intersection_confirmed:
+            flags.append("brand_confirms_exit")
+            intersection_point = None
+        elif intersection_confirmed and not exit_confirmed:
+            flags.append("brand_confirms_intersection")
+            exit_point = None
+        else:
+            exit_point = intersection_point = None
 
     if exit_point:
         flags += [note.split(":")[0] for note in exit_result.notes]
@@ -99,6 +122,10 @@ def evidence_flags(decision: Decision, evidence: FuelEvidence) -> tuple[str, ...
     if evidence.nearest_m is None or evidence.nearest_m > FUEL_NEARBY_M:
         return ("no_fuel_nearby",)
     return ()
+
+
+def _confirmed(distance_m: float | None) -> bool:
+    return distance_m is not None and distance_m <= BRAND_CONFIRMS_M
 
 
 def _usable(

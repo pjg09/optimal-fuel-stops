@@ -2,7 +2,7 @@
 
 An offline build step, run with "make locate-stations" after "make osm-extract". It never runs
 when the server starts and makes no network calls: its inputs are the price list, the Census
-Gazetteer and the OpenStreetMap layers on disk, plus the two hand-written review files.
+Gazetteer and the OpenStreetMap layers on disk, plus the hand-written overrides.csv.
 """
 
 import csv
@@ -21,11 +21,9 @@ from stations.geolocation.locate import (
     ReviewError,
     RoadFilter,
     apply_overrides,
-    audit_sample,
     evidence_rows,
     locate_all,
     location_rows,
-    read_audit,
     read_overrides,
     review_rows,
     summarize,
@@ -125,23 +123,19 @@ class Command(BaseCommand):
             known_ids = {station.opis_id for station in stations}
             overrides = read_overrides(_rows(review_dir / "overrides.csv"), known_ids)
             results = apply_overrides(results, overrides)
-            evidence = evidence_rows(results)
-            sample = audit_sample(evidence)
-            sample_ids = {row["opis_id"] for row in sample}
-            verdicts = read_audit(_rows(review_dir / "audit.csv"), sample_ids)
         except ReviewError as error:
             raise CommandError(str(error)) from error
 
-        summary = {"osm_snapshot": snapshot, **summarize(results, sample, verdicts)}
+        evidence = evidence_rows(results)
+        summary = {"osm_snapshot": snapshot, **summarize(results)}
         columns = list(evidence[0])
         _write_csv(data_dir / LOCATIONS, location_rows(results), LOCATION_COLUMNS)
         _write_csv(review_dir / "stations.csv", evidence, columns)
         _write_csv(review_dir / "review.csv", review_rows(evidence), columns)
-        _write_csv(review_dir / "audit_sample.csv", sample, columns)
         (review_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 
         self.log(json.dumps(summary["location_precision"]))
-        self.log(f"{summary['flagged_stations']} stations flagged for review.")
+        self.log(f"{summary['flagged_stations']} stations carry at least one flag.")
         self.log("Done.")
 
     def log(self, message: str) -> None:

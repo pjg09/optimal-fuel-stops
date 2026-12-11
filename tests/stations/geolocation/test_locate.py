@@ -9,22 +9,18 @@ from stations.geolocation.decisions import Precision
 from stations.geolocation.evidence import FuelStation
 from stations.geolocation.geometry import PointIndex, Region
 from stations.geolocation.locate import (
-    AUDIT_SIZE,
     Override,
     ReviewError,
     RoadFilter,
     apply_overrides,
-    audit_sample,
     evidence_rows,
     locate_all,
     location_rows,
     osm_link,
-    read_audit,
     read_overrides,
     review_rows,
     summarize,
     wanted_roads,
-    wilson_interval,
 )
 from stations.geolocation.places import CityLookup, CityPoint, CitySource
 from stations.geolocation.tiers import Junction, RoadWay
@@ -203,57 +199,8 @@ def test_read_overrides_rejects_bad_rows(row, message):
         read_overrides([row], {1})
 
 
-def test_the_audit_sample_takes_up_to_fifty_per_precise_tier():
-    rows = [{"opis_id": i, "location_precision": "exit"} for i in range(80)]
-    rows += [
-        {"opis_id": 100 + i, "location_precision": "intersection"} for i in range(5)
-    ]
-    rows += [{"opis_id": 200, "location_precision": "city"}]
-
-    sample = audit_sample(rows)
-
-    assert [row["location_precision"] for row in sample].count("exit") == AUDIT_SIZE
-    assert {
-        row["opis_id"] for row in sample if row["location_precision"] == "intersection"
-    } == {
-        100,
-        101,
-        102,
-        103,
-        104,
-    }
-    assert audit_sample(rows) == sample  # the seed is fixed
-
-
-def test_read_audit_keeps_verdicts_of_the_current_sample():
-    rows = [
-        {"opis_id": "1", "verdict": "correct"},
-        {"opis_id": "7", "verdict": "wrong"},
-    ]
-
-    assert read_audit(rows, {1, 2}) == {1: "correct"}
-
-
-@pytest.mark.parametrize(
-    ("row", "message"),
-    [
-        ({"opis_id": "1", "verdict": "maybe"}, "line 2: verdict must be one of"),
-        ({"opis_id": "x", "verdict": "wrong"}, "line 2: invalid literal"),
-    ],
-)
-def test_read_audit_rejects_bad_rows(row, message):
-    with pytest.raises(ReviewError, match=message):
-        read_audit([row], {1})
-
-
-def test_summary_counts_and_audit_accuracy(results):
-    sample = [
-        {"opis_id": 1, "location_precision": "exit"},
-        {"opis_id": 5, "location_precision": "exit"},
-        {"opis_id": 2, "location_precision": "intersection"},
-    ]
-
-    summary = summarize(results, sample, {1: "correct", 5: "wrong"})
+def test_summary_counts_and_fuel_evidence(results):
+    summary = summarize(results)
 
     assert summary["stations"] == 4
     assert summary["location_precision"] == {
@@ -265,19 +212,14 @@ def test_summary_counts_and_audit_accuracy(results):
     assert summary["city_status"] == {"census": 2, "not_found": 1, "osm": 1}
     assert summary["flags"] == {"city_not_found": 1, "no_fuel_nearby": 1}
     assert summary["flagged_stations"] == 2
-    assert summary["audit"]["exit"] == {
-        "sampled": 2,
-        "audited": 2,
-        "correct": 1,
-        "rate": 0.5,
-        "wilson_95": wilson_interval(1, 2),
+    assert summary["evidence"] == {
+        "exit": {"stations": 1, "fuel_within_1500_m": 1, "brand_within_1500_m": 1},
+        "intersection": {
+            "stations": 1,
+            "fuel_within_1500_m": 0,
+            "brand_within_1500_m": 0,
+        },
     }
-    assert summary["audit"]["intersection"]["rate"] is None
-
-
-def test_wilson_interval_matches_the_pilot_report():
-    # docs/geolocation-pilot.md: exit tier 57 of 64, 95% CI 79.1% to 94.6%.
-    assert wilson_interval(57, 64) == pytest.approx([0.791, 0.946], abs=0.001)
 
 
 def test_wanted_roads_come_from_intersection_addresses_with_a_city():

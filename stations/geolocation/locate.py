@@ -1,27 +1,30 @@
-"""Locate every station and build the reviewable outputs (ADR 0004, ADR 0023).
+"""Locate every station and build the reviewable outputs (ADR 0004, ADR 0023, ADR 0024).
 
 The locate_stations command reads the files and calls these functions. Everything here is pure:
 the same stations and OSM data always give the same rows.
 
-Review by a person (verification layers 2 and 3 of ADR 0004) is recorded in two hand-written
-files that the command reads back, so a re-run never loses it:
-
-- overrides.csv: one row per reviewed station. With coordinates it moves the station, without
-  them it keeps the computed point. Either way it states the precision.
-- audit.csv: a verdict ("correct" or "wrong") for stations of the random audit sample.
+Review is recorded in overrides.csv, a hand-written file that the command reads back, so a
+re-run never loses it: one row per reviewed station. With coordinates it moves the station,
+without them it keeps the computed point. Either way it states the precision and a reason.
 """
 
 from __future__ import annotations
 
 import math
-import random
 from collections import Counter, defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from typing import Any
 
 from stations.geolocation.addresses import ParsedAddress, osm_ref_tokens
-from stations.geolocation.decisions import Decision, Precision, decide, evidence_flags
+from stations.geolocation.decisions import (
+    BRAND_CONFIRMS_M,
+    FUEL_NEARBY_M,
+    Decision,
+    Precision,
+    decide,
+    evidence_flags,
+)
 from stations.geolocation.evidence import FuelEvidence, FuelStation, fuel_evidence
 from stations.geolocation.geometry import (
     EARTH_RADIUS_M,
@@ -42,9 +45,6 @@ from stations.geolocation.tiers import (
 )
 from stations.normalization import Station
 
-AUDIT_SEED = 20261210
-AUDIT_SIZE = 50  # per tier
-AUDIT_VERDICTS = ("correct", "wrong")
 COORDINATE_DECIMALS = 6  # about 0.1 m
 
 
@@ -209,8 +209,18 @@ def locate_all(
                 address, lat, lon, roads.near(numbers, lat, lon)
             )
         in_state = states[station.state].contains
+        exit_brand_m = _brand_m(station.name, exit_result, fuel_stations)
+        intersection_brand_m = _brand_m(
+            station.name, intersection_result, fuel_stations
+        )
         decision = decide(
-            exit_result, intersection_result, city.point, city.status, in_state
+            exit_result,
+            intersection_result,
+            city.point,
+            city.status,
+            in_state,
+            exit_brand_m,
+            intersection_brand_m,
         )
         evidence = None
         flags = decision.flags
@@ -229,8 +239,8 @@ def locate_all(
                 decision,
                 evidence,
                 flags,
-                _brand_m(station.name, exit_result, fuel_stations),
-                _brand_m(station.name, intersection_result, fuel_stations),
+                exit_brand_m,
+                intersection_brand_m,
             )
         )
     return results
@@ -360,60 +370,28 @@ def evidence_rows(results: list[StationLocation]) -> list[dict[str, Any]]:
 
 
 def review_rows(evidence: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Layer 2: the evidence rows of every flagged station, reviewed ones last."""
+    """The evidence rows of every flagged station, reviewed ones last."""
     flagged = [row for row in evidence if row["flags"]]
     return sorted(flagged, key=lambda row: (bool(row["override"]), row["opis_id"]))
 
 
-def audit_sample(evidence: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Layer 3: AUDIT_SIZE random stations of each precise tier, with a fixed seed."""
-    generator = random.Random(AUDIT_SEED)
-    sample = []
+def summarize(results: list[StationLocation]) -> dict[str, Any]:
+    """Counts per tier, city source and flag, and the fuel station evidence per precise tier."""
+    evidence = {}
     for precision in (Precision.EXIT, Precision.INTERSECTION):
-        rows = [row for row in evidence if row["location_precision"] == precision.value]
-        sample += generator.sample(rows, min(AUDIT_SIZE, len(rows)))
-    return sample
-
-
-def read_audit(rows: Iterable[dict[str, str]], sample_ids: set[int]) -> dict[int, str]:
-    """Verdicts from the rows of audit.csv, only for stations in the current sample."""
-    verdicts = {}
-    for line, row in enumerate(rows, start=2):
-        verdict = row.get("verdict", "").strip()
-        if verdict not in AUDIT_VERDICTS:
-            raise ReviewError(
-                f"audit line {line}: verdict must be one of {AUDIT_VERDICTS}"
-            )
-        try:
-            opis_id = int(row["opis_id"])
-        except (KeyError, ValueError) as error:
-            raise ReviewError(f"audit line {line}: {error}") from None
-        if opis_id in sample_ids:
-            verdicts[opis_id] = verdict
-    return verdicts
-
-
-def summarize(
-    results: list[StationLocation],
-    sample: list[dict[str, Any]],
-    verdicts: dict[int, str],
-) -> dict[str, Any]:
-    """Counts per tier, city source and flag, and the audited accuracy of each tier."""
-    accuracy = {}
-    for precision in (Precision.EXIT, Precision.INTERSECTION):
-        ids = [
-            row["opis_id"]
-            for row in sample
-            if row["location_precision"] == precision.value
+        located = [
+            r for r in results if r.decision.precision == precision and r.evidence
         ]
-        judged = [verdicts[i] for i in ids if i in verdicts]
-        correct = judged.count("correct")
-        accuracy[precision.value] = {
-            "sampled": len(ids),
-            "audited": len(judged),
-            "correct": correct,
-            "rate": round(correct / len(judged), 4) if judged else None,
-            "wilson_95": wilson_interval(correct, len(judged)) if judged else None,
+        evidence[precision.value] = {
+            "stations": len(located),
+            "fuel_within_1500_m": sum(
+                1 for r in located if _within(r.evidence.nearest_m, FUEL_NEARBY_M)
+            ),
+            "brand_within_1500_m": sum(
+                1
+                for r in located
+                if _within(r.evidence.nearest_same_brand_m, BRAND_CONFIRMS_M)
+            ),
         }
     precisions = Counter(
         r.decision.precision.value if r.decision.precision else "none" for r in results
@@ -431,20 +409,12 @@ def summarize(
         ),
         "flagged_stations": sum(1 for r in results if r.flags),
         "overrides": sum(1 for r in results if r.override),
-        "audit": accuracy,
+        "evidence": evidence,
     }
 
 
-def wilson_interval(successes: int, total: int, z: float = 1.96) -> list[float]:
-    """95% Wilson score interval of a proportion, rounded to 4 decimals."""
-    p = successes / total
-    centre = (p + z * z / (2 * total)) / (1 + z * z / total)
-    half = (
-        z
-        * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total))
-        / (1 + z * z / total)
-    )
-    return [round(centre - half, 4), round(centre + half, 4)]
+def _within(distance_m: float | None, limit_m: float) -> bool:
+    return distance_m is not None and distance_m <= limit_m
 
 
 def osm_link(lat: float | None, lon: float | None) -> str:

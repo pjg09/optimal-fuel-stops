@@ -119,3 +119,62 @@ def test_evidence_flags(precision, nearest_m, flags):
     decision = Decision(precision, 36.0, -97.0, ())
 
     assert evidence_flags(decision, FuelEvidence(nearest_m, None)) == flags
+
+
+def test_a_shared_stretch_is_kept_when_a_fuel_station_of_the_brand_confirms_it():
+    shared = TierResult("hit", 36.001, -96.99, ("shared_stretch",))
+
+    decision = decide(NOT_ELIGIBLE, shared, CITY, "census", everywhere, None, 400.0)
+
+    assert decision == Decision(
+        Precision.INTERSECTION,
+        36.001,
+        -96.99,
+        ("shared_stretch", "brand_confirms_intersection"),
+    )
+
+
+def test_a_shared_stretch_with_the_brand_too_far_is_still_dropped():
+    shared = TierResult("hit", 36.001, -96.99, ("shared_stretch",))
+
+    decision = decide(NOT_ELIGIBLE, shared, CITY, "census", everywhere, None, 1_600.0)
+
+    assert decision == Decision(Precision.CITY, 36.0, -97.0, ("shared_stretch",))
+
+
+@pytest.mark.parametrize(
+    ("exit_brand_m", "intersection_brand_m", "expected"),
+    [
+        (
+            300.0,
+            None,
+            (Precision.EXIT, 36.0, -96.99, ("tiers_disagree", "brand_confirms_exit")),
+        ),
+        (
+            None,
+            300.0,
+            (
+                Precision.INTERSECTION,
+                36.05,
+                -96.99,
+                ("tiers_disagree", "brand_confirms_intersection"),
+            ),
+        ),
+        (300.0, 300.0, (Precision.CITY, 36.0, -97.0, ("tiers_disagree",))),
+        (2_000.0, None, (Precision.CITY, 36.0, -97.0, ("tiers_disagree",))),
+    ],
+)
+def test_a_fuel_station_of_the_brand_near_only_one_point_settles_a_disagreement(
+    exit_brand_m, intersection_brand_m, expected
+):
+    decision = decide(
+        EXIT,
+        FAR_CROSSING,
+        CITY,
+        "census",
+        everywhere,
+        exit_brand_m,
+        intersection_brand_m,
+    )
+
+    assert (decision.precision, decision.lat, decision.lon, decision.flags) == expected
