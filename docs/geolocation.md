@@ -111,10 +111,11 @@ gets its exit point, because they do not change its point.
 
 **Exit and intersection disagree more than in the pilot.** Where both tiers found a point and the
 roads do not share a stretch, they disagree in 84 of 944 stations (8.9%); the pilot saw 0 of 11.
-The evidence leans towards the exit: a fuel station of the brand is within 1.5 km of the exit point
-only in 27 cases, of the intersection point only in 6, of both in 4, of neither in 47. Typical
-cause: the road after "&" describes the area, not the crossing at that exit ("I-10 & I-8, EXIT 203"
-in Eloy, AZ: I-8 meets I-10 at another exit). Not strong enough to always pick the exit, so
+4 more disagreements come from shared-stretch intersections that the brand confirms, 88 in all.
+The evidence leans towards the exit: of the 88, a fuel station of the brand is within 1.5 km of
+the exit point only in 27, of the intersection point only in 8, of both in 6, of neither in 47.
+Typical cause: the road after "&" describes the area, not the crossing at that exit
+("I-10 & I-8, EXIT 203" in Eloy, AZ: I-8 meets I-10 at another exit). Not strong enough to always pick the exit, so
 [ADR 0024](adr/0024-brand-evidence-and-review-scope.md) keeps whichever point a fuel station of the
 brand confirms, and leaves the others at their city.
 

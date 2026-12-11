@@ -97,7 +97,7 @@ Project skeleton (ADR 0015, ADR 0020):
       in the README with the date (ADR 0019)
 - [ ] Benchmark script and results in README (ADR 0013)
 - [ ] ORS `driving-hgv` adapter (ADR 0005)
-- [ ] README with key decisions table and ODbL attribution
+- [ ] README with key decisions table (the ODbL attribution is done)
 - [ ] Postman collection
 - [ ] Public deployment (if decided)
 - [ ] Final freshness pass on every pinned version, including the lint images (ADR 0015)
@@ -127,7 +127,6 @@ Project skeleton (ADR 0015, ADR 0020):
   pilot). 53 of them, and 229 shared-stretch stations, stay at their city ([report](geolocation.md)).
 - `make locate-stations` takes 11 minutes on one core. Acceptable for an offline step, not
   optimised further.
-
 - The coverage ratchet does not notice a module removed from `COVERAGE_CORE_PATHS`: the
   threshold stays at 100% while the core shrinks. Code review has to catch it (ADR 0019).
 - `v0.0.1` is a tag without a GitHub release page.

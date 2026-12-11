@@ -25,6 +25,8 @@ Then open the API docs at <http://localhost:8000/api/v1/docs>.
 | `make test` | Run the whole test suite with coverage thresholds |
 | `make lint` | Lint Python, shell scripts and workflows |
 | `make format` | Format Python code |
+| `make osm-extract` | Download the OpenStreetMap extract (11.6 GB, once) to rebuild the station data |
+| `make locate-stations` | Rebuild the committed station locations from it (about 11 minutes) |
 | `make help` | List every target |
 
 ## Data sources
@@ -37,7 +39,8 @@ Then open the API docs at <http://localhost:8000/api/v1/docs>.
   `us-260101` of the [Geofabrik](https://download.geofabrik.de/) extract of the US
   ([ADR 0023](docs/adr/0023-geolocation-sources-and-outputs.md)).
 - **City points**: the 2026 [US Census Gazetteer](https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html)
-  of places, public domain.
+  of places and of county subdivisions, public domain, and OpenStreetMap place nodes for the
+  cities the Gazetteer does not list.
 
 ## How reliable are the station locations
 
