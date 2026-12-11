@@ -25,7 +25,7 @@ those answers and their trade-offs live.
 | [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
 | [0002](0002-django-and-django-rest-framework.md) | Django 6.1 and Django REST Framework | Accepted |
 | [0003](0003-station-dataset-normalization.md) | Station dataset normalization | Accepted |
-| [0004](0004-tiered-station-geolocation.md) | Tiered station geolocation | Accepted |
+| [0004](0004-tiered-station-geolocation.md) | Tiered station geolocation | Accepted, amended by 0023 |
 | [0005](0005-routing-provider.md) | Routing provider | Accepted |
 | [0006](0006-origin-and-destination-resolution.md) | Origin and destination resolution | Accepted |
 | [0007](0007-optimal-refuelling-algorithm.md) | Optimal refuelling algorithm | Accepted |
@@ -44,3 +44,4 @@ those answers and their trade-offs live.
 | [0020](0020-project-layout-and-runtime.md) | Project layout and runtime versions | Accepted |
 | [0021](0021-release-tooling-tested-in-ci.md) | Release tooling is tested in CI | Accepted |
 | [0022](0022-station-storage-and-loading.md) | Station storage and loading | Accepted |
+| [0023](0023-geolocation-sources-and-outputs.md) | Geolocation sources, outputs and review records | Accepted |

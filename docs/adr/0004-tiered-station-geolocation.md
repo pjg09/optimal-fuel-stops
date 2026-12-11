@@ -1,6 +1,6 @@
 # 0004. Tiered station geolocation
 
-- Status: Accepted
+- Status: Accepted, amended by [0023](0023-geolocation-sources-and-outputs.md)
 - Date: 2026-12-10
 
 ## Context
