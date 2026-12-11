@@ -48,3 +48,4 @@ those answers and their trade-offs live.
 | [0024](0024-brand-evidence-and-review-scope.md) | Brand evidence settles conflicting tiers, and the scope of manual review | Accepted |
 | [0025](0025-place-resolution-rules.md) | Place resolution rules | Proposed |
 | [0026](0026-osrm-adapter.md) | OSRM adapter | Proposed |
+| [0027](0027-corridor-parameters.md) | Corridor parameters and station arrays | Proposed |
