@@ -46,3 +46,4 @@ those answers and their trade-offs live.
 | [0022](0022-station-storage-and-loading.md) | Station storage and loading | Accepted |
 | [0023](0023-geolocation-sources-and-outputs.md) | Geolocation sources, outputs and review records | Accepted, amended by 0024 |
 | [0024](0024-brand-evidence-and-review-scope.md) | Brand evidence settles conflicting tiers, and the scope of manual review | Accepted |
+| [0025](0025-place-resolution-rules.md) | Place resolution rules | Proposed |
