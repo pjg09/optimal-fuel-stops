@@ -28,6 +28,7 @@ Then open the API docs at <http://localhost:8000/api/v1/docs>.
 | `make osm-extract` | Download the OpenStreetMap extract (11.6 GB, once) to rebuild the station data |
 | `make locate-stations` | Rebuild the committed station locations from it (about 11 minutes) |
 | `make export-states` | Rebuild the committed area of the contiguous US from it (seconds) |
+| `make record-routes` | Re-record the OSRM responses the tests use (three calls to the public server) |
 | `make help` | List every target |
 
 ## Data sources

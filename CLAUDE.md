@@ -34,7 +34,9 @@ using a provided list of truck stop prices. The routing API is called at most on
   the contiguous US and the geolocation review files. `data/raw/` holds downloads and is
   ignored by git.
 - `tests/`: mirrors the packages it tests. pytest discovers everything under it.
-- Other domain Django apps (`routing/`) are added with their milestone.
+- `routing/`: the routing provider interface and the OSRM adapter (ADR 0005, ADR 0026). The
+  polyline decoder (`polyline.py`) is part of the 100% core. `record_routes` is the only command
+  that calls OSRM on purpose, to record the fixtures in `tests/fixtures/osrm/`.
 - `scripts/`: the CI checks, the OSM extraction run by `make osm-extract`, and the
   geolocation pilot (kept as evidence, not rerun).
 - `release/`: pinned Node tooling for semantic-release. Not part of the application.
@@ -56,6 +58,7 @@ Every task is a `make` target and runs in a container. CI calls the same targets
 | `make osm-extract` | Download the pinned OpenStreetMap extract (11.6 GB, once) and export its layers |
 | `make locate-stations` | Locate every station and rewrite the committed outputs (about 11 min) |
 | `make export-states` | Rewrite `data/contiguous_states.geojson` from the OSM extract (seconds) |
+| `make record-routes` | Call the public OSRM server once per route and rewrite the fixtures |
 | `make hooks` | Enable the commit message hook in a fresh clone |
 
 ## Runtime (ADR 0015, ADR 0020)
@@ -82,7 +85,8 @@ Every task is a `make` target and runs in a container. CI calls the same targets
   as it is. Facts written in docs (versions, limits, counts) carry the date they were checked.
 - **The author must be able to explain every line.** Prefer plain, readable code over clever
   code. No dependency without a reason recorded somewhere.
-- **No network in tests.** Routing responses are recorded fixtures.
+- **No network in tests.** Routing responses are recorded fixtures (`make record-routes`), and
+  `tests/conftest.py` makes any socket connection fail.
 - **CI gates every release and runs exactly the local tests (ADR 0017).** `make test` is the
   only way to run the suite, locally and in the `test` job of `ci`. Every new test must run under
   `make test`, and pytest must discover it without editing the workflow. Never select or skip

@@ -76,7 +76,7 @@ Project skeleton (ADR 0015, ADR 0020):
 
 - [x] Place gazetteer and input parsing, contiguous US area from the OSM snapshot (ADR 0006,
       ADR 0025)
-- [ ] Routing provider interface, OSRM adapter (ADR 0005)
+- [x] Routing provider interface, OSRM adapter, recorded fixtures (ADR 0005, ADR 0026)
 - [ ] Corridor filter and linear referencing (ADR 0009, ADR 0010)
 - [ ] Refuelling algorithm with property-based tests (ADR 0007, ADR 0008)
 - [ ] Greedy baseline and comparison
