@@ -74,7 +74,8 @@ Project skeleton (ADR 0015, ADR 0020):
 
 ### M2. Core
 
-- [ ] Place gazetteer and input parsing (ADR 0006)
+- [x] Place gazetteer and input parsing, contiguous US area from the OSM snapshot (ADR 0006,
+      ADR 0025)
 - [ ] Routing provider interface, OSRM adapter (ADR 0005)
 - [ ] Corridor filter and linear referencing (ADR 0009, ADR 0010)
 - [ ] Refuelling algorithm with property-based tests (ADR 0007, ADR 0008)

@@ -26,10 +26,15 @@ using a provided list of truck stop prices. The routing API is called at most on
   (ADR 0022). In plain Python and part of the 100% core: the normalization rules of ADR 0003
   (`normalization.py`), the reader of the committed locations (`locations.py`) and the
   geolocation of ADR 0004 and ADR 0023 (`geolocation/`), run offline by `locate_stations`.
-- `data/`: the price list, the Census Gazetteer, the committed station locations and the
-  geolocation review files. `data/raw/` holds downloads and is ignored by git.
+- `places/`: resolution of start and finish locations (ADR 0006, ADR 0025). In plain Python and
+  part of the 100% core: `parsing.py`, `gazetteer.py`, `territory.py` and `resolution.py`. The
+  Gazetteer and the area are loaded once per process by `loading.py`. `export_states` writes the
+  area offline.
+- `data/`: the price list, the Census Gazetteer, the committed station locations, the area of
+  the contiguous US and the geolocation review files. `data/raw/` holds downloads and is
+  ignored by git.
 - `tests/`: mirrors the packages it tests. pytest discovers everything under it.
-- Other domain Django apps (`places/`, `routing/`) are added with their milestone.
+- Other domain Django apps (`routing/`) are added with their milestone.
 - `scripts/`: the CI checks, the OSM extraction run by `make osm-extract`, and the
   geolocation pilot (kept as evidence, not rerun).
 - `release/`: pinned Node tooling for semantic-release. Not part of the application.
@@ -50,6 +55,7 @@ Every task is a `make` target and runs in a container. CI calls the same targets
 | `make shell` | Bash in a new app container (`python manage.py ...` from there) |
 | `make osm-extract` | Download the pinned OpenStreetMap extract (11.6 GB, once) and export its layers |
 | `make locate-stations` | Locate every station and rewrite the committed outputs (about 11 min) |
+| `make export-states` | Rewrite `data/contiguous_states.geojson` from the OSM extract (seconds) |
 | `make hooks` | Enable the commit message hook in a fresh clone |
 
 ## Runtime (ADR 0015, ADR 0020)
@@ -98,9 +104,10 @@ Every task is a `make` target and runs in a container. CI calls the same targets
 - **Generated data is reproducible.** Any committed dataset produced by a script must be
   rebuildable by a command in this repository.
 - **Station data.** Never edit generated files in `data/` by hand (`station_locations.csv`,
-  `data/geolocation/*` except `overrides.csv`). Change the code or `overrides.csv` and run
-  `make locate-stations`. An override written by Claude says "agent review" in its reason.
-  Nothing may claim a manual review or a measured accuracy of locations (ADR 0024).
+  `contiguous_states.geojson`, `data/geolocation/*` except `overrides.csv`). Change the code or
+  `overrides.csv` and run `make locate-stations` (or `make export-states` for the area). An
+  override written by Claude says "agent review" in its reason. Nothing may claim a manual
+  review or a measured accuracy of locations (ADR 0024).
 - **Original work.** Do not copy code or structure from other public solutions to this
   exercise.
 - **Git.** Do not commit, push or create remotes unless asked.

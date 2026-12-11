@@ -27,6 +27,7 @@ Then open the API docs at <http://localhost:8000/api/v1/docs>.
 | `make format` | Format Python code |
 | `make osm-extract` | Download the OpenStreetMap extract (11.6 GB, once) to rebuild the station data |
 | `make locate-stations` | Rebuild the committed station locations from it (about 11 minutes) |
+| `make export-states` | Rebuild the committed area of the contiguous US from it (seconds) |
 | `make help` | List every target |
 
 ## Data sources
@@ -37,7 +38,10 @@ Then open the API docs at <http://localhost:8000/api/v1/docs>.
   data, © OpenStreetMap contributors, available under the
   [Open Database License](https://opendatacommons.org/licenses/odbl/). Snapshot
   `us-260101` of the [Geofabrik](https://download.geofabrik.de/) extract of the US
-  ([ADR 0023](docs/adr/0023-geolocation-sources-and-outputs.md)).
+  ([ADR 0023](docs/adr/0023-geolocation-sources-and-outputs.md)). The area of the contiguous US
+  that start and finish points are checked against comes from the same snapshot
+  ([ADR 0025](docs/adr/0025-place-resolution-rules.md)).
+- **Place names**: the 2026 US Census Gazetteer of places, public domain.
 - **City points**: the 2026 [US Census Gazetteer](https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html)
   of places and of county subdivisions, public domain, and OpenStreetMap place nodes for the
   cities the Gazetteer does not list.
