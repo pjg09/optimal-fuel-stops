@@ -13,6 +13,7 @@ using a provided list of truck stop prices. The routing API is called at most on
 - `docs/adr/` holds every design decision. Read the relevant ADRs before changing behaviour.
 - `docs/roadmap.md` tracks what is done, next and open. Update it at the end of a session.
 - `docs/dataset.md` documents the price list, with verified counts.
+- `docs/geolocation.md` reports how stations were located, with the figures of the last run.
 - `CONTRIBUTING.md` defines how to commit. Read it before every commit.
 - `docs/runtime-versions.md` lists every pinned version with the date it was checked.
 
@@ -29,7 +30,8 @@ using a provided list of truck stop prices. The routing API is called at most on
   geolocation review files. `data/raw/` holds downloads and is ignored by git.
 - `tests/`: mirrors the packages it tests. pytest discovers everything under it.
 - Other domain Django apps (`places/`, `routing/`) are added with their milestone.
-- `scripts/`: one-off tooling (the geolocation pilot) and the CI checks.
+- `scripts/`: the CI checks, the OSM extraction run by `make osm-extract`, and the
+  geolocation pilot (kept as evidence, not rerun).
 - `release/`: pinned Node tooling for semantic-release. Not part of the application.
 
 ## Commands
@@ -46,8 +48,8 @@ Every task is a `make` target and runs in a container. CI calls the same targets
 | `make release-check` | Real releases against a local remote with the pinned release tooling |
 | `make lock` | Update `uv.lock` after editing dependencies in `pyproject.toml` |
 | `make shell` | Bash in a new app container (`python manage.py ...` from there) |
-| `make osm-extract` | Download the pinned OpenStreetMap extract and export its layers (offline build) |
-| `make locate-stations` | Locate every station and rewrite the committed geolocation outputs |
+| `make osm-extract` | Download the pinned OpenStreetMap extract (11.6 GB, once) and export its layers |
+| `make locate-stations` | Locate every station and rewrite the committed outputs (about 11 min) |
 | `make hooks` | Enable the commit message hook in a fresh clone |
 
 ## Runtime (ADR 0015, ADR 0020)
@@ -89,11 +91,16 @@ Every task is a `make` target and runs in a container. CI calls the same targets
   enforced inside `make test`. Thresholds never go down. A new core module joins
   `COVERAGE_CORE_PATHS` in the commit that creates it. `# pragma: no cover` only with a reason on
   the same line. Details in `CONTRIBUTING.md`.
-- **External services are used politely.** Nominatim and the public OSRM server: at most one
-  request per second, an identifying User-Agent, results cached. Bulk data work happens
-  offline in management commands, never inside a request.
+- **External services are used politely.** The public OSRM server: at most one request per
+  second, an identifying User-Agent, results cached. OpenStreetMap data comes only from the
+  pinned Geofabrik snapshot (`make osm-extract`). Bulk data work happens offline in management
+  commands, never inside a request.
 - **Generated data is reproducible.** Any committed dataset produced by a script must be
   rebuildable by a command in this repository.
+- **Station data.** Never edit generated files in `data/` by hand (`station_locations.csv`,
+  `data/geolocation/*` except `overrides.csv`). Change the code or `overrides.csv` and run
+  `make locate-stations`. An override written by Claude says "agent review" in its reason.
+  Nothing may claim a manual review or a measured accuracy of locations (ADR 0024).
 - **Original work.** Do not copy code or structure from other public solutions to this
   exercise.
 - **Git.** Do not commit, push or create remotes unless asked.
