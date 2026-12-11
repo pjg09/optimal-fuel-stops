@@ -32,6 +32,11 @@ target-version = "py315"
 # Ruff's defaults plus import order, likely bugs, modern syntax and Django checks.
 extend-select = ["I", "B", "UP", "DJ"]
 
+[tool.ruff.lint.per-file-ignores]
+# Django reads Meta options and migration operations as class-level lists, by design.
+"*/models.py" = ["RUF012"]
+"*/migrations/*" = ["RUF012"]
+
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"
 testpaths = ["tests"]

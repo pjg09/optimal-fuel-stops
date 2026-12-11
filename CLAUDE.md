@@ -21,8 +21,11 @@ using a provided list of truck stop prices. The routing API is called at most on
 - `config/`: Django settings (from environment variables), root URLs, WSGI and ASGI entry points.
 - `api/`: the HTTP layer only (views, serializers). No business logic.
 - `planner/`: the core logic in plain Python, no Django imports. 100% branch coverage.
+- `stations/`: the station model, the `import_stations` command that runs on every start
+  (ADR 0022), and the normalization rules of ADR 0003 in plain Python (`normalization.py`,
+  part of the 100% core).
 - `tests/`: mirrors the packages it tests. pytest discovers everything under it.
-- Domain Django apps (`stations/`, `places/`, `routing/`) are added with their milestone.
+- Other domain Django apps (`places/`, `routing/`) are added with their milestone.
 - `scripts/`: one-off tooling (the geolocation pilot) and the CI checks.
 - `release/`: pinned Node tooling for semantic-release. Not part of the application.
 

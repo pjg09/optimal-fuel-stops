@@ -15,7 +15,7 @@ RUN := $(COMPOSE) run --rm --build -T app
 # commit. A new core module joins COVERAGE_CORE_PATHS in the commit that creates it.
 COVERAGE_MIN := 90
 COVERAGE_CORE_MIN := 100
-COVERAGE_CORE_PATHS := planner/*
+COVERAGE_CORE_PATHS := planner/*,stations/normalization.py
 
 # Pinned tool images (ADR 0015). Dependabot does not see them: check them by hand.
 UV_IMAGE := ghcr.io/astral-sh/uv:0.13.14-python3.15-trixie-slim
