@@ -3,7 +3,7 @@
 import math
 
 import pytest
-from hypothesis import given
+from hypothesis import example, given
 from hypothesis import strategies as st
 
 from stations.geolocation.geometry import (
@@ -181,6 +181,8 @@ def brute_force_groups(points, radius):
     st.lists(st.tuples(st.floats(-5000, 5000), st.floats(-5000, 5000)), max_size=40),
     st.sampled_from([100.0, 1000.0, 2000.0]),
 )
+# Found by Hypothesis: just over the radius apart, at a distance that rounds to the radius.
+@example(points=[(0.0, 100.0), (0.0, -1e-60)], radius=100.0)
 def test_cluster_matches_comparing_every_pair(points, radius):
     assert sorted(
         sorted(group) for group in cluster(points, radius)

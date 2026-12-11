@@ -123,12 +123,16 @@ def _cells(low: float, high: float, cell: float) -> range:
 def cluster(points: list[Point], radius: float) -> list[list[Point]]:
     """Group points so that each one is within `radius` of another in its group.
 
-    Single-linkage clustering with union-find. Points are bucketed in square cells as wide as
-    `radius`, and each point is compared only with the points of its own cell and the eight
-    around it: two points within `radius` of each other are always in neighbouring cells. Roads
-    that share a stretch give thousands of meeting points, which comparing every pair could not
-    handle. Groups come out in the order of their first point.
+    Single-linkage clustering with union-find. Points are bucketed in square cells a hair wider
+    than `radius`, and each point is compared only with the points of its own cell and the eight
+    around it: two points within `radius` of each other are always in neighbouring cells. The
+    extra width covers pairs just over `radius` apart whose distance rounds down to `radius`,
+    such as (0, 100) and (0, -1e-60) with a radius of 100, which cells exactly as wide as the
+    radius would put two rows apart. Roads that share a stretch give thousands of meeting points,
+    which comparing every pair could not handle. Groups come out in the order of their first
+    point.
     """
+    cell = radius * (1 + 1e-9)
     parent = list(range(len(points)))
 
     def root(i: int) -> int:
@@ -139,7 +143,7 @@ def cluster(points: list[Point], radius: float) -> list[list[Point]]:
 
     cells: dict[tuple[int, int], list[int]] = defaultdict(list)
     for i, (x, y) in enumerate(points):
-        column, row = math.floor(x / radius), math.floor(y / radius)
+        column, row = math.floor(x / cell), math.floor(y / cell)
         for neighbour in product(
             (column - 1, column, column + 1), (row - 1, row, row + 1)
         ):
