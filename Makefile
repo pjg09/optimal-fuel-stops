@@ -23,13 +23,21 @@ NODE_IMAGE := node:26.15.0
 RUFF_IMAGE := ghcr.io/astral-sh/ruff:0.17.7
 SHELLCHECK_IMAGE := koalaman/shellcheck:v0.12.0
 ACTIONLINT_IMAGE := rhysd/actionlint:1.7.12
+OSMIUM_BASE_IMAGE := debian:trixie-20261123-slim
+OSMIUM_VERSION := 1.18.0-1
+OSMIUM_IMAGE := optimal-fuel-stops-osmium:$(OSMIUM_VERSION)
+
+# OpenStreetMap snapshot for the geolocation of stations (ADR 0023). Geofabrik keeps the January 1
+# snapshots for years, so the committed output can be rebuilt exactly. MD5 published by Geofabrik.
+OSM_SNAPSHOT := us-260101
+OSM_SNAPSHOT_MD5 := 2bfeed96bef251ed2ab02817300c8f1f
 
 SHELL_SCRIPTS := scripts/check-commit-message.sh scripts/check-ci-policy.sh \
-	scripts/check-release.sh .githooks/commit-msg docker/entrypoint.sh
+	scripts/check-release.sh scripts/osm-extract.sh .githooks/commit-msg docker/entrypoint.sh
 TOOL := docker run --rm --user $(HOST_UID):$(HOST_GID) -v $(CURDIR):/repo -w /repo
 
 .PHONY: help up down logs shell test coverage-markdown lock lint lint-python lint-shell \
-	lint-workflows format policy release-check hooks
+	lint-workflows format policy release-check osm-extract hooks
 
 help: ## List the available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -75,6 +83,11 @@ policy: ## Check the CI and coverage policy (ADR 0017, ADR 0019)
 
 release-check: ## Test the pinned release tooling end to end against a local remote (ADR 0021)
 	$(TOOL) -e HOME=/tmp -e npm_config_update_notifier=false $(NODE_IMAGE) scripts/check-release.sh
+
+osm-extract: ## Download and filter the OpenStreetMap extract for geolocation (offline build, ADR 0023)
+	docker build --quiet --tag $(OSMIUM_IMAGE) --build-arg BASE_IMAGE=$(OSMIUM_BASE_IMAGE) \
+		--build-arg OSMIUM_VERSION=$(OSMIUM_VERSION) docker/osmium
+	$(TOOL) $(OSMIUM_IMAGE) scripts/osm-extract.sh $(OSM_SNAPSHOT) $(OSM_SNAPSHOT_MD5)
 
 hooks: ## Enable the commit message hook in this clone
 	git config core.hooksPath .githooks
