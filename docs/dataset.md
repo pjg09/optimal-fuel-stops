@@ -29,7 +29,8 @@ figures were counted on 2026-12-09 with a script, not estimated.
 
 - 620 rows in Canada: AB, BC, MB, NB, NS, ON, QC, SK, YT.
 - 7,531 rows in 48 US states. No rows for Alaska, Hawaii or DC.
-- 3,808 distinct (city, state) pairs in the US after trimming whitespace.
+- 3,808 distinct (city, state) pairs in the US after trimming whitespace and ignoring case
+  (3,813 if case is kept: five cities are written in two ways). Recounted 2026-12-10.
 - 1,256 `City` values have trailing spaces.
 
 ## Repeated IDs
