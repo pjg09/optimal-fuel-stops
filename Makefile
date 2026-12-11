@@ -15,7 +15,7 @@ RUN := $(COMPOSE) run --rm --build -T app
 # commit. A new core module joins COVERAGE_CORE_PATHS in the commit that creates it.
 COVERAGE_MIN := 90
 COVERAGE_CORE_MIN := 100
-COVERAGE_CORE_PATHS := planner/*,stations/normalization.py
+COVERAGE_CORE_PATHS := planner/*,stations/normalization.py,stations/geolocation/*
 
 # Pinned tool images (ADR 0015). Dependabot does not see them: check them by hand.
 UV_IMAGE := ghcr.io/astral-sh/uv:0.13.14-python3.15-trixie-slim
@@ -37,7 +37,7 @@ SHELL_SCRIPTS := scripts/check-commit-message.sh scripts/check-ci-policy.sh \
 TOOL := docker run --rm --user $(HOST_UID):$(HOST_GID) -v $(CURDIR):/repo -w /repo
 
 .PHONY: help up down logs shell test coverage-markdown lock lint lint-python lint-shell \
-	lint-workflows format policy release-check osm-extract hooks
+	lint-workflows format policy release-check osm-extract locate-stations hooks
 
 help: ## List the available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -88,6 +88,9 @@ osm-extract: ## Download and filter the OpenStreetMap extract for geolocation (o
 	docker build --quiet --tag $(OSMIUM_IMAGE) --build-arg BASE_IMAGE=$(OSMIUM_BASE_IMAGE) \
 		--build-arg OSMIUM_VERSION=$(OSMIUM_VERSION) docker/osmium
 	$(TOOL) $(OSMIUM_IMAGE) scripts/osm-extract.sh $(OSM_SNAPSHOT) $(OSM_SNAPSHOT_MD5)
+
+locate-stations: ## Locate every station from the OSM extract and write data/ (offline build, ADR 0023)
+	$(COMPOSE) run --rm --build --no-deps -T app python manage.py locate_stations --snapshot $(OSM_SNAPSHOT)
 
 hooks: ## Enable the commit message hook in this clone
 	git config core.hooksPath .githooks
