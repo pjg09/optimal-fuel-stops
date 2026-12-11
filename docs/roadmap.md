@@ -56,14 +56,18 @@ Project skeleton (ADR 0015, ADR 0020):
 
 - [x] Geolocation pilot on 100 random stations, hit rate per tier ([report](geolocation-pilot.md))
 - [x] Price list committed in `data/` (SHA-256 `c704371f141ded9c54df6c32d488a0ba2ceb589f88c936c967daa5330e0cd241`)
-- [ ] Station import command (normalization rules of ADR 0003)
-- [ ] Geofabrik US extract filtered locally with osmium, in a container (ADR 0004)
-- [ ] Geolocation command (tiers of ADR 0004, intersections only without a shared stretch) and
-      committed output with `location_precision`
-- [ ] Verification layer 1: automated checks on every station (ADR 0004)
-- [ ] Verification layer 2: manual review of every flagged station and shared-stretch case (ADR 0004)
-- [ ] Verification layer 3: manual audit of about 50 random stations per tier, accuracy with
-      confidence interval in the README (ADR 0004)
+- [x] Station import command: normalization rules of ADR 0003, table rebuilt on every start
+      (ADR 0022)
+- [x] Geofabrik US extract `us-260101` filtered locally with osmium 1.18 in a container,
+      `make osm-extract` (ADR 0004, ADR 0023)
+- [x] Geolocation command `make locate-stations` and committed output with `location_precision`:
+      3,305 exit, 665 intersection, 2,634 city, 22 without a point ([report](geolocation.md))
+- [x] Stations table loads the committed locations on every start (6,604 stations)
+- [x] Verification layer 1: automated checks on every station, 868 flagged (ADR 0004)
+- [ ] Verification layer 2: manual review of all 868 flagged stations, decided by the author on
+      2026-12-10 (ADR 0004). Decisions go to `data/geolocation/overrides.csv`
+- [ ] Verification layer 3: manual audit of 50 random stations per precise tier, verdicts in
+      `data/geolocation/audit.csv`, accuracy with confidence interval in the README (ADR 0004)
 
 ### M2. Core
 
@@ -102,16 +106,23 @@ Project skeleton (ADR 0015, ADR 0020):
 - [x] DRF and drf-spectacular support for Django 6.1: DRF declares it, drf-spectacular is proven
       by tests (ADR 0020)
 - [ ] ORS free quota and `driving-hgv` availability (ADR 0005)
-- [ ] Gazetteer file, licence and size (ADR 0006)
+- [x] Gazetteer file, licence and size: 2026 Census Gazetteer of places, public domain, 1.2 MB
+      zipped, committed in `data/gazetteer/` (ADR 0006, ADR 0023)
 - [ ] Literature reference for the fixed-route algorithm (ADR 0007)
 - [ ] Dependabot updates `uv.lock` and `compose.yaml` (both ecosystems are supported, the files
       they read are not confirmed) (ADR 0015)
 - [x] Wheels for every dependency on Python 3.15: all published (ADR 0020)
 - [x] Size of the Geofabrik US extract: 12.3 GB on 2026-12-10 (ADR 0004)
-- [ ] osmium availability in a container (ADR 0004)
+- [x] osmium availability in a container: `osmium-tool` 1.18.0-1 in Debian trixie (ADR 0023)
 - [ ] mutmut support for the project's Python version (ADR 0019)
 
 ## Known gaps
+
+- Exit and intersection tiers disagree in 84 of 944 stations where both apply (8.9%, 0 of 11 in
+  the pilot). They stay at their city tier until layer 2 reviews them ([report](geolocation.md)).
+- 22 stations have no city point and are left out of the stations table until reviewed.
+- `make locate-stations` takes 11 minutes on one core. Acceptable for an offline step, not
+  optimised further.
 
 - The first automatic release failed pushing `refs/notes/semantic-release-v0.1.0` ("remote
   rejected ... (failed)"). The same push works in the author's other repository with the same

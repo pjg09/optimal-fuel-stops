@@ -27,6 +27,18 @@ Then open the API docs at <http://localhost:8000/api/v1/docs>.
 | `make format` | Format Python code |
 | `make help` | List every target |
 
+## Data sources
+
+- **Fuel prices**: the price list provided with the assessment, committed unmodified in
+  `data/` ([notes](docs/dataset.md)).
+- **Station locations** are derived from [OpenStreetMap](https://www.openstreetmap.org/copyright)
+  data, © OpenStreetMap contributors, available under the
+  [Open Database License](https://opendatacommons.org/licenses/odbl/). Snapshot
+  `us-260101` of the [Geofabrik](https://download.geofabrik.de/) extract of the US
+  ([ADR 0023](docs/adr/0023-geolocation-sources-and-outputs.md)).
+- **City points**: the 2026 [US Census Gazetteer](https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html)
+  of places, public domain.
+
 ## Contributing
 
 Commit conventions and the testing rules are in [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -21,9 +21,12 @@ using a provided list of truck stop prices. The routing API is called at most on
 - `config/`: Django settings (from environment variables), root URLs, WSGI and ASGI entry points.
 - `api/`: the HTTP layer only (views, serializers). No business logic.
 - `planner/`: the core logic in plain Python, no Django imports. 100% branch coverage.
-- `stations/`: the station model, the `import_stations` command that runs on every start
-  (ADR 0022), and the normalization rules of ADR 0003 in plain Python (`normalization.py`,
-  part of the 100% core).
+- `stations/`: the station model and the `import_stations` command that runs on every start
+  (ADR 0022). In plain Python and part of the 100% core: the normalization rules of ADR 0003
+  (`normalization.py`), the reader of the committed locations (`locations.py`) and the
+  geolocation of ADR 0004 and ADR 0023 (`geolocation/`), run offline by `locate_stations`.
+- `data/`: the price list, the Census Gazetteer, the committed station locations and the
+  geolocation review files. `data/raw/` holds downloads and is ignored by git.
 - `tests/`: mirrors the packages it tests. pytest discovers everything under it.
 - Other domain Django apps (`places/`, `routing/`) are added with their milestone.
 - `scripts/`: one-off tooling (the geolocation pilot) and the CI checks.
@@ -43,6 +46,8 @@ Every task is a `make` target and runs in a container. CI calls the same targets
 | `make release-check` | Real releases against a local remote with the pinned release tooling |
 | `make lock` | Update `uv.lock` after editing dependencies in `pyproject.toml` |
 | `make shell` | Bash in a new app container (`python manage.py ...` from there) |
+| `make osm-extract` | Download the pinned OpenStreetMap extract and export its layers (offline build) |
+| `make locate-stations` | Locate every station and rewrite the committed geolocation outputs |
 | `make hooks` | Enable the commit message hook in a fresh clone |
 
 ## Runtime (ADR 0015, ADR 0020)

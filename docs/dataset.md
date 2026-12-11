@@ -52,16 +52,17 @@ spaces. These are different stations.
 
 | Format | Stations | Share |
 |---|---|---|
-| Highway plus exit number (`I-44, EXIT 283 & US-69`) | 3,703 | 55.9% |
-| Roads joined by `&`, no exit (`US-411 & SR-20`) | 1,172 | 17.7% |
-| A single road, or concurrent names of one road (`US-281`, `US-9/SR-9`) | 1,685 | 25.4% |
+| Highway plus exit number (`I-44, EXIT 283 & US-69`) | 3,706 | 55.9% |
+| Roads joined by `&`, no exit (`US-411 & SR-20`) | 1,176 | 17.7% |
+| A single road, or concurrent names of one road (`US-281`, `US-9/SR-9`) | 1,684 | 25.4% |
 | Mile marker | 16 | 0.2% |
-| Other | 50 | 0.8% |
+| Other | 44 | 0.7% |
 
-Classification by the address parser in `scripts/geolocation_pilot.py` (recounted 2026-12-10). In
-the grammar of these addresses, `&` joins two roads that cross, `/` joins two names of the same
-road, and `EXIT n` gives the exit number. 2,625 addresses have roads on both sides of `&`, with or
-without an exit.
+Classification by the address parser in `stations/geolocation/addresses.py` (counted 2026-12-10).
+In the grammar of these addresses, `&` joins two roads that cross, `/` joins two names of the same
+road, and `EXIT n` gives the exit number. 2,637 addresses have roads on both sides of `&`, with or
+without an exit. The pilot's parser counted 3,703, 1,172, 1,685, 16 and 50, and 2,625 with both
+sides: it did not read a dash followed by spaces (`I- 90`) as a road.
 
 Some addresses are wrong: the geolocation pilot found `I-95` listed in Madras, Oregon, and an
 `I-81` exit listed in King George, Virginia, far from I-81. See the
