@@ -2,10 +2,9 @@
   "osm_snapshot": "us-260101",
   "stations": 6626,
   "location_precision": {
-    "city": 2634,
-    "exit": 3305,
-    "intersection": 665,
-    "none": 22
+    "city": 2521,
+    "exit": 3342,
+    "intersection": 763
   },
   "city_status": {
     "ambiguous": 16,
@@ -28,33 +27,31 @@
     "roads_do_not_meet": 106
   },
   "flags": {
+    "brand_confirms_exit": 27,
+    "brand_confirms_intersection": 98,
     "city_ambiguous": 16,
     "city_not_found": 6,
     "exit_outside_state": 11,
-    "exit_suffix_differs": 89,
+    "exit_suffix_differs": 90,
     "far_from_city": 38,
     "intersection_outside_state": 7,
     "no_fuel_nearby": 221,
     "other_exits_with_number": 126,
-    "shared_stretch": 313,
-    "tiers_disagree": 84
+    "shared_stretch": 317,
+    "tiers_disagree": 88
   },
-  "flagged_stations": 868,
-  "overrides": 0,
-  "audit": {
+  "flagged_stations": 871,
+  "overrides": 22,
+  "evidence": {
     "exit": {
-      "sampled": 50,
-      "audited": 0,
-      "correct": 0,
-      "rate": null,
-      "wilson_95": null
+      "stations": 3328,
+      "fuel_within_1500_m": 3192,
+      "brand_within_1500_m": 1445
     },
     "intersection": {
-      "sampled": 50,
-      "audited": 0,
-      "correct": 0,
-      "rate": null,
-      "wilson_95": null
+      "stations": 759,
+      "fuel_within_1500_m": 674,
+      "brand_within_1500_m": 327
     }
   }
 }

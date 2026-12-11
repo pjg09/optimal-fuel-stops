@@ -186,9 +186,8 @@ def test_a_station_reads_as_its_name_and_place():
 def test_by_default_it_imports_the_committed_price_list_and_locations():
     output = import_stations()
 
-    # 6,626 stations, of which 22 have no city point yet (data/geolocation/summary.json).
-    assert Station.objects.count() == 6604
+    assert Station.objects.count() == 6626
     assert output == (
-        "Imported 6604 stations from fuel-prices-for-be-assessment.csv"
-        " (22 without a location left out).\n"
+        "Imported 6626 stations from fuel-prices-for-be-assessment.csv"
+        " (0 without a location left out).\n"
     )
