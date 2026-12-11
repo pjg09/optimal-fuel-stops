@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "api",
     "places",
+    "routing",
     "stations",
 ]
 

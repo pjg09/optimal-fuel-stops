@@ -15,7 +15,7 @@ RUN := $(COMPOSE) run --rm --build -T app
 # commit. A new core module joins COVERAGE_CORE_PATHS in the commit that creates it.
 COVERAGE_MIN := 90
 COVERAGE_CORE_MIN := 100
-COVERAGE_CORE_PATHS := planner/*,stations/normalization.py,stations/locations.py,stations/geolocation/*,places/parsing.py,places/gazetteer.py,places/territory.py,places/resolution.py
+COVERAGE_CORE_PATHS := planner/*,stations/normalization.py,stations/locations.py,stations/geolocation/*,places/parsing.py,places/gazetteer.py,places/territory.py,places/resolution.py,routing/polyline.py
 
 # Pinned tool images (ADR 0015). Dependabot does not see them: check them by hand.
 UV_IMAGE := ghcr.io/astral-sh/uv:0.13.14-python3.15-trixie-slim
@@ -37,7 +37,7 @@ SHELL_SCRIPTS := scripts/check-commit-message.sh scripts/check-ci-policy.sh \
 TOOL := docker run --rm --user $(HOST_UID):$(HOST_GID) -v $(CURDIR):/repo -w /repo
 
 .PHONY: help up down logs shell test coverage-markdown lock lint lint-python lint-shell \
-	lint-workflows format policy release-check osm-extract locate-stations export-states hooks
+	lint-workflows format policy release-check osm-extract locate-stations export-states record-routes hooks
 
 help: ## List the available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -94,6 +94,9 @@ locate-stations: ## Locate every station from the OSM extract and write data/ (o
 
 export-states: ## Write the contiguous US area used to check start and finish points (offline build, ADR 0025)
 	$(COMPOSE) run --rm --build --no-deps -T app python manage.py export_states --snapshot $(OSM_SNAPSHOT)
+
+record-routes: ## Call the public OSRM server once per route and save the test fixtures (ADR 0026)
+	$(COMPOSE) run --rm --build --no-deps -T app python manage.py record_routes
 
 hooks: ## Enable the commit message hook in this clone
 	git config core.hooksPath .githooks
