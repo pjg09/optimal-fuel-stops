@@ -79,8 +79,11 @@ Project skeleton (ADR 0015, ADR 0020):
 - [x] Routing provider interface, OSRM adapter, recorded fixtures (ADR 0005, ADR 0026)
 - [x] Corridor filter and linear referencing on the full geometry, 18 ms coast to coast
       (ADR 0009, ADR 0010, ADR 0027)
-- [ ] Refuelling algorithm with property-based tests (ADR 0007, ADR 0008)
-- [ ] Greedy baseline and comparison
+- [x] Refuelling algorithm, checked against an exhaustive search on every run (ADR 0007, ADR 0008,
+      ADR 0028)
+- [x] Greedy baseline and comparison on the recorded routes: 1.1% to 9.0% cheaper (ADR 0028)
+- [ ] Decide whether stops get a cost: 10 of 30 optimal stops on the recorded routes buy under
+      2 gallons (ADR 0028)
 - [ ] Each core module added to `COVERAGE_CORE_PATHS` in the commit that creates it (ADR 0019)
 
 ### M3. API
@@ -113,7 +116,8 @@ Project skeleton (ADR 0015, ADR 0020):
 - [ ] ORS free quota and `driving-hgv` availability (ADR 0005)
 - [x] Gazetteer file, licence and size: 2026 Census Gazetteer of places, public domain, 1.2 MB
       zipped, committed in `data/gazetteer/` (ADR 0006, ADR 0023)
-- [ ] Literature reference for the fixed-route algorithm (ADR 0007)
+- [x] Literature reference for the fixed-route algorithm: Khuller, Malekian and Mestre, ESA 2007
+      (ADR 0028)
 - [ ] Dependabot updates `uv.lock` and `compose.yaml` (both ecosystems are supported, the files
       they read are not confirmed) (ADR 0015)
 - [x] Wheels for every dependency on Python 3.15: all published (ADR 0020)
@@ -132,5 +136,9 @@ Project skeleton (ADR 0015, ADR 0020):
 - The coverage ratchet does not notice a module removed from `COVERAGE_CORE_PATHS`: the
   threshold stays at 100% while the core shrinks. Code review has to catch it (ADR 0019).
 - `v0.0.1` is a tag without a GitHub release page.
+- The price list has 8 stations in California: a route into the state can end with a long stretch
+  without one (the last 238 miles of New York to Los Angeles).
+- The optimal plan buys tiny amounts to reach a cheaper station nearby (0.12 gallons at worst on
+  the recorded routes). It is the cost minimum of the model, which charges nothing per stop.
 - drf-spectacular and pytest-django do not declare support for Django 6.1. The tests prove they
   work today. A break would show up in CI (ADR 0020).
