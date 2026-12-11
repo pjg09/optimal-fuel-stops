@@ -36,7 +36,7 @@ things, it is two commits. [Splitting changes](#splitting-changes) explains how 
 
 | Type | Use it for | Release |
 |---|---|---|
-| `feat` | A new capability visible to users of the API | minor (0.1.0 to 0.2.0) |
+| `feat` | A new capability of the service, visible to API users or in how it runs | minor (0.1.0 to 0.2.0) |
 | `fix` | A bug fix | patch (0.1.0 to 0.1.1) |
 | `perf` | A change that makes something faster without changing behaviour | patch |
 | `revert` | Undoing an earlier commit | patch |
