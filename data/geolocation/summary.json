@@ -1,0 +1,60 @@
+{
+  "osm_snapshot": "us-260101",
+  "stations": 6626,
+  "location_precision": {
+    "city": 2634,
+    "exit": 3305,
+    "intersection": 665,
+    "none": 22
+  },
+  "city_status": {
+    "ambiguous": 16,
+    "census": 6245,
+    "census_subdivision": 12,
+    "not_found": 6,
+    "osm": 347
+  },
+  "exit_status": {
+    "hit": 3400,
+    "no_junction_with_number": 156,
+    "not_eligible": 2933,
+    "number_found_on_other_highway": 137
+  },
+  "intersection_status": {
+    "hit": 2163,
+    "not_eligible": 3999,
+    "road_a_not_found": 78,
+    "road_b_not_found": 280,
+    "roads_do_not_meet": 106
+  },
+  "flags": {
+    "city_ambiguous": 16,
+    "city_not_found": 6,
+    "exit_outside_state": 11,
+    "exit_suffix_differs": 89,
+    "far_from_city": 38,
+    "intersection_outside_state": 7,
+    "no_fuel_nearby": 221,
+    "other_exits_with_number": 126,
+    "shared_stretch": 313,
+    "tiers_disagree": 84
+  },
+  "flagged_stations": 868,
+  "overrides": 0,
+  "audit": {
+    "exit": {
+      "sampled": 50,
+      "audited": 0,
+      "correct": 0,
+      "rate": null,
+      "wilson_95": null
+    },
+    "intersection": {
+      "sampled": 50,
+      "audited": 0,
+      "correct": 0,
+      "rate": null,
+      "wilson_95": null
+    }
+  }
+}
