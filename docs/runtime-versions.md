@@ -15,6 +15,7 @@ and whenever a version changes.
 | drf-spectacular | 0.30.0 (declares Django 6.0, tested on 6.1) | `uv.lock` | 2026-12-10 |
 | gunicorn | 27.0.1 | `uv.lock` | 2026-12-10 |
 | psycopg | 3.3.10 | `uv.lock` | 2026-12-10 |
+| NumPy | 2.5.5 (wheels for CPython 3.15) | `uv.lock` | 2026-12-11 |
 | pytest / pytest-django | 9.2.0 / 4.14.0 (declares Django 6.0, tested on 6.1) | `uv.lock` | 2026-12-10 |
 | coverage / hypothesis | 7.18.0 / 6.170.40 | `uv.lock` | 2026-12-10 |
 | ruff | 0.17.7 | `Makefile` | 2026-12-10 |
