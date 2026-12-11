@@ -1,6 +1,6 @@
 # 0023. Geolocation sources, outputs and review records
 
-- Status: Accepted
+- Status: Accepted, amended by [0024](0024-brand-evidence-and-review-scope.md)
 - Date: 2026-12-10
 - Amends: [0004](0004-tiered-station-geolocation.md) (sources of the full run, review records)
 
