@@ -3,7 +3,7 @@
 What is done, what is next, and what is still open. Updated at the end of every working
 session. Decisions live in [the ADRs](adr/README.md). This file only tracks work.
 
-Last updated: 2026-12-10.
+Last updated: 2026-12-11.
 
 ## Open decisions
 
@@ -61,13 +61,14 @@ Project skeleton (ADR 0015, ADR 0020):
 - [x] Geofabrik US extract `us-260101` filtered locally with osmium 1.18 in a container,
       `make osm-extract` (ADR 0004, ADR 0023)
 - [x] Geolocation command `make locate-stations` and committed output with `location_precision`:
-      3,305 exit, 665 intersection, 2,634 city, 22 without a point ([report](geolocation.md))
-- [x] Stations table loads the committed locations on every start (6,604 stations)
-- [x] Verification layer 1: automated checks on every station, 868 flagged (ADR 0004)
-- [ ] Verification layer 2: manual review of all 868 flagged stations, decided by the author on
-      2026-12-10 (ADR 0004). Decisions go to `data/geolocation/overrides.csv`
-- [ ] Verification layer 3: manual audit of 50 random stations per precise tier, verdicts in
-      `data/geolocation/audit.csv`, accuracy with confidence interval in the README (ADR 0004)
+      3,342 exit, 763 intersection, 2,521 city ([report](geolocation.md))
+- [x] Stations table loads the committed locations on every start (all 6,626 stations)
+- [x] Verification layer 1: automated checks on every station, 871 flagged (ADR 0004)
+- [x] Brand evidence settles disagreeing tiers and shared stretches (ADR 0024)
+- [x] Verification layer 2, reduced: the 22 stations without a city point resolved by agent
+      review in `data/geolocation/overrides.csv`; no manual review of the rest (ADR 0024)
+- [x] Verification layer 3 replaced by fuel station evidence in the README, no manual audit
+      (ADR 0024)
 
 ### M2. Core
 
@@ -118,9 +119,10 @@ Project skeleton (ADR 0015, ADR 0020):
 
 ## Known gaps
 
-- Exit and intersection tiers disagree in 84 of 944 stations where both apply (8.9%, 0 of 11 in
-  the pilot). They stay at their city tier until layer 2 reviews them ([report](geolocation.md)).
-- 22 stations have no city point and are left out of the stations table until reviewed.
+- No measured accuracy of the station locations: no person reviewed the flagged stations or
+  audited a sample (ADR 0024). The README reports fuel station evidence instead.
+- Exit and intersection tiers disagree in 8.9% of the stations where both apply (0 of 11 in the
+  pilot). 53 of them, and 229 shared-stretch stations, stay at their city ([report](geolocation.md)).
 - `make locate-stations` takes 11 minutes on one core. Acceptable for an offline step, not
   optimised further.
 

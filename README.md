@@ -39,6 +39,23 @@ Then open the API docs at <http://localhost:8000/api/v1/docs>.
 - **City points**: the 2026 [US Census Gazetteer](https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html)
   of places, public domain.
 
+## How reliable are the station locations
+
+The price list has no coordinates. Each station is placed at its highway exit, at the crossing of
+the roads in its address, or at its city, and keeps that precision as a field
+([report](docs/geolocation.md)).
+
+| Precision | Stations | Any OSM fuel station within 1.5 km | Fuel station of the same brand within 1.5 km |
+|---|---|---|---|
+| Exit | 3,342 | 95.9% | 43.4% |
+| Intersection | 763 | 88.8% | 43.1% |
+| City | 2,521 | not measured | not measured |
+
+Percentages are over the computed points, without the 22 stations resolved by review. These
+figures are evidence that the points are plausible, not a measured accuracy: no person
+audited a sample ([ADR 0024](docs/adr/0024-brand-evidence-and-review-scope.md)). OpenStreetMap
+often leaves fuel stations unnamed, so a missing brand match says little.
+
 ## Contributing
 
 Commit conventions and the testing rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
