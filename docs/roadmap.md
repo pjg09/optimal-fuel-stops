@@ -77,7 +77,8 @@ Project skeleton (ADR 0015, ADR 0020):
 - [x] Place gazetteer and input parsing, contiguous US area from the OSM snapshot (ADR 0006,
       ADR 0025)
 - [x] Routing provider interface, OSRM adapter, recorded fixtures (ADR 0005, ADR 0026)
-- [ ] Corridor filter and linear referencing (ADR 0009, ADR 0010)
+- [x] Corridor filter and linear referencing on the full geometry, 18 ms coast to coast
+      (ADR 0009, ADR 0010, ADR 0027)
 - [ ] Refuelling algorithm with property-based tests (ADR 0007, ADR 0008)
 - [ ] Greedy baseline and comparison
 - [ ] Each core module added to `COVERAGE_CORE_PATHS` in the commit that creates it (ADR 0019)

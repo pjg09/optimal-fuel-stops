@@ -21,11 +21,13 @@ using a provided list of truck stop prices. The routing API is called at most on
 
 - `config/`: Django settings (from environment variables), root URLs, WSGI and ASGI entry points.
 - `api/`: the HTTP layer only (views, serializers). No business logic.
-- `planner/`: the core logic in plain Python, no Django imports. 100% branch coverage.
+- `planner/`: the core logic in plain Python, no Django imports. 100% branch coverage. The
+  corridor filter and linear referencing in NumPy (`corridor.py`, ADR 0009, ADR 0010, ADR 0027).
 - `stations/`: the station model and the `import_stations` command that runs on every start
   (ADR 0022). In plain Python and part of the 100% core: the normalization rules of ADR 0003
   (`normalization.py`), the reader of the committed locations (`locations.py`) and the
   geolocation of ADR 0004 and ADR 0023 (`geolocation/`), run offline by `locate_stations`.
+  `arrays.py` builds the NumPy arrays of the corridor from the table, once per process.
 - `places/`: resolution of start and finish locations (ADR 0006, ADR 0025). In plain Python and
   part of the 100% core: `parsing.py`, `gazetteer.py`, `territory.py` and `resolution.py`. The
   Gazetteer and the area are loaded once per process by `loading.py`. `export_states` writes the
