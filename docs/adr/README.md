@@ -50,3 +50,4 @@ those answers and their trade-offs live.
 | [0026](0026-osrm-adapter.md) | OSRM adapter | Proposed |
 | [0027](0027-corridor-parameters.md) | Corridor parameters and station arrays | Proposed |
 | [0028](0028-refuelling-model-details.md) | Refuelling model details | Proposed |
+| [0029](0029-cost-per-stop.md) | A cost per stop | Proposed |
