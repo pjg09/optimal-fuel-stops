@@ -3,7 +3,7 @@
 What is done, what is next, and what is still open. Updated at the end of every working
 session. Decisions live in [the ADRs](adr/README.md). This file only tracks work.
 
-Last updated: 2026-12-11.
+Last updated: 2026-12-12.
 
 ## Open decisions
 
@@ -109,8 +109,10 @@ Project skeleton (ADR 0015, ADR 0020):
 - [x] Postman collection in `postman/`
 - [ ] Public deployment (if decided)
 - [x] Freshness pass on every pinned version on 2026-12-11: only hypothesis moved (ADR 0015)
-- [ ] Release `1.0.0`: a commit whose `BREAKING CHANGE:` footer declares the API contract stable
-      (ADR 0016)
+- [x] Release `1.0.0` on 2026-12-12: a commit whose `BREAKING CHANGE:` footer declares the API
+      contract of ADR 0030 stable (ADR 0016)
+- [x] Repository made public on 2026-12-12, after checking that nothing private is tracked
+- [x] Map page checked in a browser on 2026-12-12: OpenStreetMap tiles needed a Referer, fixed
 
 ## Facts to verify before they are published
 
