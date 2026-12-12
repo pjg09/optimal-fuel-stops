@@ -1,6 +1,6 @@
 # 0005. Routing provider
 
-- Status: Accepted
+- Status: Accepted, amended by 0032
 - Date: 2026-12-10
 
 ## Context

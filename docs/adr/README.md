@@ -26,7 +26,7 @@ those answers and their trade-offs live.
 | [0002](0002-django-and-django-rest-framework.md) | Django 6.1 and Django REST Framework | Accepted |
 | [0003](0003-station-dataset-normalization.md) | Station dataset normalization | Accepted |
 | [0004](0004-tiered-station-geolocation.md) | Tiered station geolocation | Accepted, amended by 0023 and 0024 |
-| [0005](0005-routing-provider.md) | Routing provider | Accepted |
+| [0005](0005-routing-provider.md) | Routing provider | Accepted, amended by 0032 |
 | [0006](0006-origin-and-destination-resolution.md) | Origin and destination resolution | Accepted, amended by 0025 |
 | [0007](0007-optimal-refuelling-algorithm.md) | Optimal refuelling algorithm | Accepted, amended by 0028 and 0029 |
 | [0008](0008-initial-fuel.md) | Initial fuel in the tank | Accepted, amended by 0028 |
@@ -53,3 +53,4 @@ those answers and their trade-offs live.
 | [0029](0029-cost-per-stop.md) | A cost per stop | Accepted |
 | [0030](0030-route-response-contract.md) | Route request and response contract | Accepted |
 | [0031](0031-route-cache-pace-and-geometry.md) | Route cache, pace of calls and returned geometry | Accepted |
+| [0032](0032-truck-routing-adapter-deferred.md) | Truck routing adapter deferred | Accepted |
