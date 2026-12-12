@@ -1,4 +1,4 @@
-"""Where to buy fuel along a fixed route, and how much (ADR 0007, ADR 0008, ADR 0028).
+"""Where to buy fuel along a fixed route, and how much (ADR 0007, ADR 0008, ADR 0028, ADR 0029).
 
 The route is a line from mile 0 to mile `length`. Candidates are the stations along it, ordered by
 position, each with its price. Fuel is measured in miles of range, so the tank holds RANGE_MILES
@@ -7,17 +7,12 @@ and gallons are only computed for the response.
 The state of the tank is kept as its horizon: the mile the fuel in the tank reaches. Buying fuel
 moves the horizon forward and driving does not change it, so no rounding builds up along the way.
 
-The optimal plan follows one rule at each station where the truck stops:
+Three planners share the same start and the same checks:
 
-1. If a cheaper station is within a full tank, buy just enough to reach the nearest one, and go
-   there.
-2. Otherwise, if the destination is within a full tank, buy just enough to reach it.
-3. Otherwise, fill the tank, and go to the cheapest station within reach (the farthest of them
-   on a tie, for fewer stops).
-
-Rule 1 never pays more than needed for fuel a cheaper station could sell later; rule 3 buys as
-much as possible where it is cheapest within reach. The tests check the result against an
-exhaustive search on small routes. The greedy plan, kept as a baseline, skips rule 1.
+- `optimal_plan`: the least fuel cost plus a cost per stop (ADR 0029). What the API uses.
+- `free_stops_plan`: the least fuel cost when stops cost nothing (ADR 0007), by a simple rule.
+  The tests use it to check `optimal_plan` with a stop cost of zero.
+- `greedy_plan`: the usual heuristic, the baseline of the comparison (ADR 0028).
 
 Plain Python with no Django imports.
 """
@@ -25,16 +20,21 @@ Plain Python with no Django imports.
 from __future__ import annotations
 
 import itertools
+import math
 from bisect import bisect_right
 from collections.abc import Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 
-from planner.vehicle import RANGE_MILES
+from planner.vehicle import MILES_PER_GALLON, RANGE_MILES
 
 # With less fuel than it takes to reach the first station, the truck is assumed to have just
 # enough to reach it, when it is this close to the start (ADR 0008, ADR 0028).
 START_ALLOWANCE_MILES = 50.0
+
+# What a stop costs besides the fuel, in USD: a quarter of an hour (an assumption) at the 2024
+# operating cost of a truck without fuel, USD 71.57 per hour (ATRI, 2025 update, Table 9).
+DEFAULT_STOP_COST = 18.0
 
 
 @dataclass(frozen=True)
@@ -71,8 +71,146 @@ def optimal_plan(
     start_fuel: float = 0.0,
     tank: float = RANGE_MILES,
     allowance: float = START_ALLOWANCE_MILES,
+    stop_cost: float = DEFAULT_STOP_COST,
 ) -> Plan:
-    """The cheapest plan from mile 0 to `length`, starting with `start_fuel` miles of fuel."""
+    """The plan with the least fuel cost plus `stop_cost` USD for each stop (ADR 0029).
+
+    Some cheapest plan stops only where it buys, and at each stop either fills the tank or buys
+    just enough to reach the next stop. Any other amount could move to the cheaper of the two
+    stops without adding one. So on arriving at a stop, the horizon of the tank is one of: the
+    stop itself (empty), the horizon of the start, or the horizon of a full tank bought at an
+    earlier station. The cheapest way to finish from each stop and arrival horizon is computed
+    from the last station back to the first: dynamic programming over exact states, with no
+    rounding of fuel levels.
+
+    Costs inside are in miles of fuel times USD per gallon (ten times the dollars), so whole-mile
+    routes with whole-dollar prices are computed exactly.
+    """
+    start_horizon, start_allowance = _start(
+        length, candidates, start_fuel, tank, allowance
+    )
+    if start_horizon >= length:
+        return Plan((), start_allowance)
+
+    # At one position only the cheapest station matters: the others can never be better.
+    stations = _cheapest_per_position(candidates)
+    position = [candidates[k].position for k in stations]
+    price = [float(candidates[k].price) for k in stations]
+    per_stop = stop_cost * MILES_PER_GALLON
+    reach = [
+        bisect_right(position, p + tank) for p in position
+    ]  # i reaches i+1 .. reach[i]-1
+
+    # best[i][arrival] = (cost to finish from station i, next move), where arrival is "empty",
+    # "start", or the index k of the station whose full tank the truck arrives with.
+    best: list[dict] = [{} for _ in stations]
+    for i in reversed(range(len(stations))):
+        ahead = range(i + 1, reach[i])
+        # Arriving empty at a next stop j costs p_j * price_i + best[j]["empty"] from here, minus
+        # what the horizon already covers. Suffix minima give the best j beyond any horizon.
+        suffix = [(math.inf, -1)] * (len(ahead) + 1)
+        for t in reversed(range(len(ahead))):
+            j = ahead[t]
+            here = (position[j] * price[i] + best[j]["empty"][0], j)
+            suffix[t] = min(here, suffix[t + 1], key=lambda option: option[0])
+        after_filling = min(
+            ((best[j][i][0], j) for j in ahead),
+            key=lambda option: option[0],
+            default=(math.inf, -1),
+        )
+
+        # The stations whose full tank reaches i: `reach` never decreases, so they are the last
+        # ones before i. Derived from `reach` itself, so both directions agree on every float.
+        arrivals: dict = {"empty": position[i]}
+        for k in range(bisect_right(reach, i), i):
+            arrivals[k] = position[k] + tank
+        if position[i] <= start_horizon:
+            arrivals["start"] = start_horizon
+
+        for arrival, horizon in arrivals.items():
+            options = []
+            if length - position[i] <= tank:
+                options.append(
+                    (max(0.0, length - horizon) * price[i], ("finish", None))
+                )
+            t = bisect_right(position, horizon, i + 1, reach[i]) - (i + 1)
+            cost, j = suffix[t]
+            if j >= 0:
+                options.append((cost - horizon * price[i], ("empty", j)))
+            cost, j = after_filling
+            if j >= 0:
+                filling = (position[i] + tank - horizon) * price[i]
+                options.append((filling + cost, ("fill", j)))
+            cost, move = min(options, key=lambda option: option[0])
+            best[i][arrival] = (cost + per_stop, move)
+
+    first = min(
+        range(bisect_right(position, start_horizon)), key=lambda i: best[i]["start"][0]
+    )
+    return Plan(
+        _follow(best, stations, position, first, start_horizon, length, tank),
+        start_allowance,
+    )
+
+
+def _follow(
+    best: list[dict],
+    stations: list[int],
+    position: list[float],
+    i: int,
+    horizon: float,
+    length: float,
+    tank: float,
+) -> tuple[Purchase, ...]:
+    """The purchases of the cheapest plan, from its first stop to the destination."""
+    purchases = []
+    arrival: object = "start"
+    while True:
+        kind, j = best[i][arrival][1]
+        if kind == "finish":
+            target, next_arrival = length, None
+        elif kind == "empty":
+            target, next_arrival = position[j], "empty"
+        else:
+            target, next_arrival = position[i] + tank, i
+        if target > horizon:
+            purchases.append(Purchase(stations[i], target - horizon))
+            horizon = target
+        if kind == "finish":
+            return tuple(purchases)
+        i, arrival = j, next_arrival
+
+
+def _cheapest_per_position(candidates: Sequence[Candidate]) -> list[int]:
+    """Indices of the cheapest candidate at each position, in route order.
+
+    On a tie the later one is kept, as `_cheapest` does for the start allowance.
+    """
+    by_position: dict[float, int] = {}
+    for k, candidate in enumerate(candidates):
+        kept = by_position.get(candidate.position)
+        if (
+            kept is None or candidate.price <= candidates[kept].price
+        ):  # later wins a tie
+            by_position[candidate.position] = k
+    return list(by_position.values())
+
+
+def free_stops_plan(
+    length: float,
+    candidates: Sequence[Candidate],
+    start_fuel: float = 0.0,
+    tank: float = RANGE_MILES,
+    allowance: float = START_ALLOWANCE_MILES,
+) -> Plan:
+    """The least fuel cost when stops cost nothing (ADR 0007), by one rule at each stop:
+
+    1. If a cheaper station is within a full tank, buy just enough to reach the nearest one, and
+       go there.
+    2. Otherwise, if the destination is within a full tank, buy just enough to reach it.
+    3. Otherwise, fill the tank, and go to the cheapest station within reach (the farthest of
+       them on a tie, for fewer stops).
+    """
     horizon, start_allowance = _start(length, candidates, start_fuel, tank, allowance)
     positions = [candidate.position for candidate in candidates]
     purchases: list[Purchase] = []
