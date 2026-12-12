@@ -30,4 +30,4 @@ COPY . .
 USER app
 EXPOSE 8000
 ENTRYPOINT ["docker/entrypoint.sh"]
-CMD ["gunicorn", "config.wsgi", "--bind", "0.0.0.0:8000", "--workers", "2"]
+CMD ["gunicorn", "config.wsgi", "--config", "config/gunicorn_hooks.py", "--bind", "0.0.0.0:8000", "--workers", "2"]
