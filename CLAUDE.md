@@ -69,6 +69,9 @@ Every task is a `make` target and runs in a container. CI calls the same targets
 | `make locate-stations` | Locate every station and rewrite the committed outputs (about 11 min) |
 | `make export-states` | Rewrite `data/contiguous_states.geojson` from the OSM extract (seconds) |
 | `make record-routes` | Call the public OSRM server once per route and rewrite the fixtures |
+| `make smoke` | One live OSRM call compared with the recording; not in `make test`, never gating |
+| `make benchmark` | Measure the server of `make up` cold and cached, rewrite `docs/benchmark.md` |
+| `make mutation` | Mutation testing of the optimizer with mutmut; on demand, never gating |
 | `make hooks` | Enable the commit message hook in a fresh clone |
 
 ## Runtime (ADR 0015, ADR 0020)

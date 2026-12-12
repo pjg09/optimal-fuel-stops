@@ -97,16 +97,17 @@ Project skeleton (ADR 0015, ADR 0020):
 
 ### M4. Quality and delivery
 
-- [ ] Smoke test against the live routing server: own command and manually triggered workflow,
+- [x] Smoke test against the live routing server: `make smoke` and the manual `smoke` workflow,
       not part of `make test`, not gating releases (ADR 0014, ADR 0017)
-- [ ] Mutation testing of the optimizer: `make mutation` and a manually triggered workflow, score
-      in the README with the date (ADR 0019)
-- [ ] Benchmark script and results in README (ADR 0013)
+- [x] Mutation testing of the optimizer: `make mutation` and the manual `mutation` workflow,
+      430 of 451 mutants killed, 1 timed out, 20 equivalent ([report](mutation.md)) (ADR 0019)
+- [x] Benchmark: `make benchmark`, results in the README and [docs/benchmark.md](benchmark.md)
+      (ADR 0013)
 - [ ] ORS `driving-hgv` adapter (ADR 0005)
-- [ ] README with key decisions table (the ODbL attribution is done)
-- [ ] Postman collection
+- [x] README with key decisions table, results and known limits
+- [x] Postman collection in `postman/`
 - [ ] Public deployment (if decided)
-- [ ] Final freshness pass on every pinned version, including the lint images (ADR 0015)
+- [x] Freshness pass on every pinned version on 2026-12-11: only hypothesis moved (ADR 0015)
 - [ ] Release `1.0.0`: a commit whose `BREAKING CHANGE:` footer declares the API contract stable
       (ADR 0016)
 
@@ -124,7 +125,7 @@ Project skeleton (ADR 0015, ADR 0020):
 - [x] Wheels for every dependency on Python 3.15: all published (ADR 0020)
 - [x] Size of the Geofabrik US extract: 12.3 GB on 2026-12-10 (ADR 0004)
 - [x] osmium availability in a container: `osmium-tool` 1.18.0-1 in Debian trixie (ADR 0023)
-- [ ] mutmut support for the project's Python version (ADR 0019)
+- [x] mutmut 3.10.0 declares and runs on Python 3.15 (ADR 0019)
 
 ## Known gaps
 
