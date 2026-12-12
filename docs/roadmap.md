@@ -103,7 +103,8 @@ Project skeleton (ADR 0015, ADR 0020):
       430 of 451 mutants killed, 1 timed out, 20 equivalent ([report](mutation.md)) (ADR 0019)
 - [x] Benchmark: `make benchmark`, results in the README and [docs/benchmark.md](benchmark.md)
       (ADR 0013)
-- [ ] ORS `driving-hgv` adapter (ADR 0005)
+- [ ] ORS `driving-hgv` adapter: deferred, the service is migrating and its sign-up did not load
+      on 2026-12-12 (ADR 0005, ADR 0032)
 - [x] README with key decisions table, results and known limits
 - [x] Postman collection in `postman/`
 - [ ] Public deployment (if decided)
@@ -115,7 +116,8 @@ Project skeleton (ADR 0015, ADR 0020):
 
 - [x] DRF and drf-spectacular support for Django 6.1: DRF declares it, drf-spectacular is proven
       by tests (ADR 0020)
-- [ ] ORS free quota and `driving-hgv` availability (ADR 0005)
+- [ ] ORS free quota and `driving-hgv` availability: 2,000 directions a day on the plans page,
+      truck profile not confirmed (ADR 0032)
 - [x] Gazetteer file, licence and size: 2026 Census Gazetteer of places, public domain, 1.2 MB
       zipped, committed in `data/gazetteer/` (ADR 0006, ADR 0023)
 - [x] Literature reference for the fixed-route algorithm: Khuller, Malekian and Mestre, ESA 2007
