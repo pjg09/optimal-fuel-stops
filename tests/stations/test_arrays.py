@@ -51,7 +51,7 @@ def test_arrays_follow_the_table_ordered_by_opis_id():
         WIDTH_M["intersection"],
         WIDTH_M["city"],
     ]
-    assert arrays.stations[0].price == Decimal("3.12345678")
+    assert arrays.price == (Decimal("3.12345678"),) * 3
 
 
 def test_they_are_built_once_per_process():
@@ -65,4 +65,5 @@ def test_they_are_built_once_per_process():
 def test_an_empty_table_gives_empty_arrays():
     arrays = station_arrays()
 
-    assert arrays.stations == () and arrays.lat.size == 0 and arrays.width_m.size == 0
+    assert arrays.stations == () and arrays.price == ()
+    assert arrays.lat.size == 0 and arrays.width_m.size == 0

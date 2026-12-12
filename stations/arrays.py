@@ -11,6 +11,7 @@ from __future__ import annotations
 import functools
 from collections.abc import Sequence
 from dataclasses import dataclass
+from decimal import Decimal
 
 import numpy as np
 
@@ -24,6 +25,7 @@ class StationArrays:
     lat: np.ndarray
     lon: np.ndarray
     width_m: np.ndarray  # corridor width for each station's location precision
+    price: tuple[Decimal, ...]  # USD per gallon
 
 
 def build(stations: Sequence[Station]) -> StationArrays:
@@ -34,6 +36,7 @@ def build(stations: Sequence[Station]) -> StationArrays:
         width_m=np.array(
             [WIDTH_M[s.location_precision] for s in stations], dtype=float
         ),
+        price=tuple(s.price for s in stations),
     )
 
 

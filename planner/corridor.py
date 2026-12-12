@@ -56,7 +56,7 @@ def cumulative_length_m(lat: np.ndarray, lon: np.ndarray) -> np.ndarray:
 
 
 def stations_along(
-    route: list[tuple[float, float]],
+    route: list[tuple[float, float]] | np.ndarray,
     station_lat: np.ndarray,
     station_lon: np.ndarray,
     width_m: np.ndarray,
