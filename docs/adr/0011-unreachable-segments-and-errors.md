@@ -1,6 +1,6 @@
 # 0011. Unreachable segments and error responses
 
-- Status: Accepted, amended by 0026
+- Status: Accepted, amended by 0026 and 0030
 - Date: 2026-12-10
 
 ## Context

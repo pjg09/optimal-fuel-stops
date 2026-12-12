@@ -1,6 +1,6 @@
 # 0012. API contract and map output
 
-- Status: Accepted
+- Status: Accepted, amended by 0030
 - Date: 2026-12-10
 
 ## Context
