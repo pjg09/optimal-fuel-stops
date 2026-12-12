@@ -82,8 +82,8 @@ Project skeleton (ADR 0015, ADR 0020):
 - [x] Refuelling algorithm, checked against an exhaustive search on every run (ADR 0007, ADR 0008,
       ADR 0028)
 - [x] Greedy baseline and comparison on the recorded routes: 1.1% to 9.0% cheaper (ADR 0028)
-- [ ] Decide whether stops get a cost: 10 of 30 optimal stops on the recorded routes buy under
-      2 gallons (ADR 0028)
+- [x] A cost per stop, USD 18 by default, minimised exactly: no stop under 2 gallons on the
+      recorded routes (ADR 0029)
 - [ ] Each core module added to `COVERAGE_CORE_PATHS` in the commit that creates it (ADR 0019)
 
 ### M3. API
@@ -138,7 +138,8 @@ Project skeleton (ADR 0015, ADR 0020):
 - `v0.0.1` is a tag without a GitHub release page.
 - The price list has 8 stations in California: a route into the state can end with a long stretch
   without one (the last 238 miles of New York to Los Angeles).
-- The optimal plan buys tiny amounts to reach a cheaper station nearby (0.12 gallons at worst on
-  the recorded routes). It is the cost minimum of the model, which charges nothing per stop.
+- The default cost per stop assumes a stop takes a quarter of an hour; no source gives the time
+  of a fuel stop. With it, New York to Los Angeles spends USD 2.27 more on fuel than the greedy
+  plan to make 6 fewer stops (ADR 0029).
 - drf-spectacular and pytest-django do not declare support for Django 6.1. The tests prove they
   work today. A break would show up in CI (ADR 0020).

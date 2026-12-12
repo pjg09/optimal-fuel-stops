@@ -23,8 +23,9 @@ using a provided list of truck stop prices. The routing API is called at most on
 - `api/`: the HTTP layer only (views, serializers). No business logic.
 - `planner/`: the core logic in plain Python, no Django imports. 100% branch coverage. The
   corridor filter and linear referencing in NumPy (`corridor.py`, ADR 0009, ADR 0010, ADR 0027),
-  the optimal and greedy refuelling plans (`refuelling.py`) and their cost in exact decimals
-  (`money.py`) (ADR 0007, ADR 0008, ADR 0028).
+  the refuelling plans (`refuelling.py`: the optimum with a cost per stop, the free-stop rule that
+  checks it, and the greedy baseline) and their cost in exact decimals (`money.py`) (ADR 0007,
+  ADR 0008, ADR 0028, ADR 0029).
 - `stations/`: the station model and the `import_stations` command that runs on every start
   (ADR 0022). In plain Python and part of the 100% core: the normalization rules of ADR 0003
   (`normalization.py`), the reader of the committed locations (`locations.py`) and the
