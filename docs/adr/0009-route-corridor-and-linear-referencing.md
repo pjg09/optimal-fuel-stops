@@ -1,6 +1,6 @@
 # 0009. Route corridor and linear referencing
 
-- Status: Accepted, amended by 0027
+- Status: Accepted, amended by 0027 and 0031
 - Date: 2026-12-10
 
 ## Context

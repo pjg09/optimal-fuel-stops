@@ -1,6 +1,6 @@
 # 0013. Caching and latency measurement
 
-- Status: Accepted
+- Status: Accepted, amended by 0031
 - Date: 2026-12-10
 
 ## Context

@@ -30,11 +30,11 @@ those answers and their trade-offs live.
 | [0006](0006-origin-and-destination-resolution.md) | Origin and destination resolution | Accepted, amended by 0025 |
 | [0007](0007-optimal-refuelling-algorithm.md) | Optimal refuelling algorithm | Accepted, amended by 0028 and 0029 |
 | [0008](0008-initial-fuel.md) | Initial fuel in the tank | Accepted, amended by 0028 |
-| [0009](0009-route-corridor-and-linear-referencing.md) | Route corridor and linear referencing | Accepted, amended by 0027 |
+| [0009](0009-route-corridor-and-linear-referencing.md) | Route corridor and linear referencing | Accepted, amended by 0027 and 0031 |
 | [0010](0010-in-memory-spatial-filtering.md) | In-memory spatial filtering | Accepted, amended by 0027 |
 | [0011](0011-unreachable-segments-and-errors.md) | Unreachable segments and error responses | Accepted, amended by 0026 and 0030 |
 | [0012](0012-api-contract-and-map-output.md) | API contract and map output | Accepted, amended by 0030 |
-| [0013](0013-caching-and-latency-measurement.md) | Caching and latency measurement | Accepted |
+| [0013](0013-caching-and-latency-measurement.md) | Caching and latency measurement | Accepted, amended by 0031 |
 | [0014](0014-testing-strategy-and-ci.md) | Testing strategy and CI | Accepted |
 | [0015](0015-persistence-and-runtime.md) | Persistence and runtime environment | Accepted, amended by 0020 |
 | [0016](0016-release-automation.md) | Release automation with semantic-release and Conventional Commits | Accepted, amended by 0018 |
@@ -52,3 +52,4 @@ those answers and their trade-offs live.
 | [0028](0028-refuelling-model-details.md) | Refuelling model details | Accepted, amended by 0029 |
 | [0029](0029-cost-per-stop.md) | A cost per stop | Accepted |
 | [0030](0030-route-response-contract.md) | Route request and response contract | Accepted |
+| [0031](0031-route-cache-pace-and-geometry.md) | Route cache, pace of calls and returned geometry | Accepted |
