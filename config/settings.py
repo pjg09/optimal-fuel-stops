@@ -70,6 +70,11 @@ CACHES = {
     }
 }
 
+# Routing provider (ADR 0005, ADR 0026). The public OSRM server asks for an identifying
+# User-Agent and at most one request per second (ADR 0031).
+OSRM_BASE_URL = env("OSRM_BASE_URL", "https://router.project-osrm.org")
+OSRM_USER_AGENT = env("OSRM_USER_AGENT", "optimal-fuel-stops")
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
