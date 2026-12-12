@@ -1,0 +1,19 @@
+# Live check of the routing service (ADR 0014, ADR 0017).
+#
+# Manual only: it calls the public OSRM server, which has no SLA, so it never runs on push and
+# never gates a release. The release workflow waits for "ci" alone. One call per run.
+name: smoke
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  routing:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: One live routing call, compared with the recording
+        run: make smoke
