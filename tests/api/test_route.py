@@ -1,4 +1,4 @@
-"""GET /api/v1/route, end to end with recorded routes (ADR 0011, 0012, 0030).
+"""GET /api/v1/route and /api/v1/route/map, end to end with recorded routes (ADR 0011, 0012, 0030).
 
 The stations are the committed ones, imported once for this module. The routing provider is a
 fake that answers with the routes recorded from OSRM, so no test reaches the network.
@@ -329,3 +329,33 @@ def test_routing_failures_have_their_status(client, provider, failure, status, c
     assert response.status_code == status
     assert error_of(response) == {"code": code, "message": str(failure)}
     assert response.has_header("Retry-After") is (status == 503)
+
+
+def test_the_map_page_draws_the_route(client, provider):
+    provider("dallas-houston")
+
+    response = client.get(
+        "/api/v1/route/map", {"start": "Dallas, TX", "finish": "Houston, TX"}
+    )
+
+    assert response.status_code == 200
+    assert response["Content-Type"].startswith("text/html")
+    page = response.content.decode()
+    assert "<title>Dallas, TX to Houston, TX" in page
+    assert 'integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="' in page
+    assert '<script id="route-map" type="application/json">' in page
+    assert "OpenStreetMap</a> contributors" in page
+    assert response.has_header("Server-Timing")
+
+
+def test_the_map_page_explains_an_error_with_its_status(client, provider):
+    provider("dallas-houston")
+
+    response = client.get(
+        "/api/v1/route/map", {"start": "Atlantis, TX", "finish": "Houston, TX"}
+    )
+
+    assert response.status_code == 400
+    page = response.content.decode()
+    assert "Route not available" in page
+    assert "<code>unknown_place</code>" in page

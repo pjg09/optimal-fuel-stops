@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if route %}{{ route.start.name }} to {{ route.finish.name }}{% else %}Route not available{% endif %} · Optimal Fuel Stops</title>
+  {# Leaflet 1.9.4 (latest stable on 2026-12-11), pinned with the hashes of its files (ADR 0031). #}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <style>
+    html, body { height: 100%; margin: 0; font: 14px/1.4 system-ui, sans-serif; color: #1f2933; }
+    body { display: flex; flex-direction: column; }
+    header { padding: 10px 16px; border-bottom: 1px solid #d9dee3; background: #fff; }
+    header h1 { margin: 0 0 4px; font-size: 17px; }
+    header p { margin: 0; color: #52606d; }
+    #map { flex: 1; }
+    .error { padding: 24px 16px; }
+    .error code { background: #f1f3f5; padding: 1px 4px; }
+  </style>
+</head>
+<body>
+{% if route %}
+  <header>
+    <h1>{{ route.start.name }} → {{ route.finish.name }}</h1>
+    <p>{{ route.summary.distance_miles }} miles · fuel {{ route.summary.fuel_cost_usd }} USD ·
+       {{ route.summary.gallons }} gallons · {{ route.summary.stops }} stop{{ route.summary.stops|pluralize }}
+       · starting with {{ route.summary.start_fuel_gallons }} gallons</p>
+  </header>
+  <div id="map"></div>
+  {{ route.map|json_script:"route-map" }}
+  <script>
+    const data = JSON.parse(document.getElementById("route-map").textContent);
+    const map = L.map("map");
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(map);
+
+    function escape(text) {
+      const element = document.createElement("span");
+      element.textContent = String(text);
+      return element.innerHTML;
+    }
+
+    const layer = L.geoJSON(data, {
+      style: { color: "#1c64f2", weight: 4, opacity: 0.8 },
+      pointToLayer: (feature, latlng) => {
+        const p = feature.properties;
+        if (p.kind === "stop") {
+          return L.circleMarker(latlng, {
+            radius: 8, color: "#fff", weight: 2, fillColor: "#e02424", fillOpacity: 1,
+          }).bindTooltip(String(p.number), { permanent: true, direction: "center", className: "" });
+        }
+        return L.marker(latlng);
+      },
+      onEachFeature: (feature, marker) => {
+        const p = feature.properties;
+        if (p.kind === "stop") {
+          marker.bindPopup(
+            `<strong>Stop ${p.number}: ${escape(p.name)}</strong><br>${escape(p.address)}<br>` +
+            `Mile ${p.mile} · ${p.gallons} gal at ${escape(p.price_per_gallon)} USD = ` +
+            `<strong>${escape(p.cost_usd)} USD</strong><br>Located by ${escape(p.location_precision)}`
+          );
+        } else if (p.kind === "start" || p.kind === "finish") {
+          marker.bindPopup(`<strong>${p.kind === "start" ? "Start" : "Finish"}</strong>: ${escape(p.name)}`);
+        }
+      },
+    }).addTo(map);
+    map.fitBounds(layer.getBounds(), { padding: [24, 24] });
+  </script>
+{% else %}
+  <div class="error">
+    <h1>Route not available</h1>
+    <p>{{ error.message }}</p>
+    <p>Error code: <code>{{ error.code }}</code></p>
+  </div>
+{% endif %}
+</body>
+</html>

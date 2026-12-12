@@ -1,4 +1,6 @@
 from django.db import DatabaseError, connection
+from django.shortcuts import render
+from django.views import View
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import serializers, status
 from rest_framework.request import Request
@@ -72,5 +74,19 @@ class RouteView(APIView):
             )
         document, timings = outcome
         response = Response(RouteSerializer(document).data)
+        response["Server-Timing"] = server_timing(timings)
+        return response
+
+
+class RouteMapView(View):
+    """The same route drawn on a map with Leaflet and OpenStreetMap tiles (ADR 0012)."""
+
+    def get(self, request):
+        outcome = planned(request.GET)
+        if isinstance(outcome, ApiError):
+            context = {"error": outcome.body()["error"]}
+            return render(request, "api/route_map.html", context, status=outcome.status)
+        document, timings = outcome
+        response = render(request, "api/route_map.html", {"route": document})
         response["Server-Timing"] = server_timing(timings)
         return response
