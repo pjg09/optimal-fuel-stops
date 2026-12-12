@@ -19,10 +19,14 @@ using a provided list of truck stop prices. The routing API is called at most on
 
 ## Layout (ADR 0020)
 
-- `config/`: Django settings (from environment variables), root URLs, WSGI and ASGI entry points.
-- `api/`: the HTTP layer only (views, serializers). No business logic.
+- `config/`: Django settings (from environment variables), root URLs, WSGI and ASGI entry points,
+  and the gunicorn hook that loads each worker's data before its first request (ADR 0031).
+- `api/`: the HTTP layer only. `views.py` and `serializers.py` for `/api/v1/route` and its map page
+  (`templates/`), `errors.py` for the error bodies, `planning.py` to call the steps in order and
+  time them (ADR 0030). No business logic.
 - `planner/`: the core logic in plain Python, no Django imports. 100% branch coverage. The
   corridor filter and linear referencing in NumPy (`corridor.py`, ADR 0009, ADR 0010, ADR 0027),
+  the simplified geometry of the response (`simplify.py`), the assembled trip (`trip.py`),
   the refuelling plans (`refuelling.py`: the optimum with a cost per stop, the free-stop rule that
   checks it, and the greedy baseline) and their cost in exact decimals (`money.py`) (ADR 0007,
   ADR 0008, ADR 0028, ADR 0029).
@@ -40,8 +44,9 @@ using a provided list of truck stop prices. The routing API is called at most on
   ignored by git.
 - `tests/`: mirrors the packages it tests. pytest discovers everything under it.
 - `routing/`: the routing provider interface and the OSRM adapter (ADR 0005, ADR 0026). The
-  polyline decoder (`polyline.py`) is part of the 100% core. `record_routes` is the only command
-  that calls OSRM on purpose, to record the fixtures in `tests/fixtures/osrm/`.
+  polyline decoder (`polyline.py`) is part of the 100% core. `cache.py` caches routes in
+  PostgreSQL and paces calls to one per second across workers (ADR 0031). `record_routes` is the
+  only command that calls OSRM on purpose, to record the fixtures in `tests/fixtures/osrm/`.
 - `scripts/`: the CI checks, the OSM extraction run by `make osm-extract`, and the
   geolocation pilot (kept as evidence, not rerun).
 - `release/`: pinned Node tooling for semantic-release. Not part of the application.

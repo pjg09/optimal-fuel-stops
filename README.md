@@ -15,7 +15,16 @@ The only requirement is Docker (with Compose).
 make up
 ```
 
-Then open the API docs at <http://localhost:8000/api/v1/docs>.
+Then open the API docs at <http://localhost:8000/api/v1/docs>, or ask for a route:
+
+```bash
+curl "http://localhost:8000/api/v1/route?start=Chicago,%20IL&finish=Dallas,%20TX"
+```
+
+and see it on a map at <http://localhost:8000/api/v1/route/map?start=Chicago,%20IL&finish=Dallas,%20TX>.
+`start` and `finish` take `City, ST` or `lat,lon`; `start_fuel_gallons` (default 0) and
+`stop_cost` (USD per stop, default 18) are optional
+([ADR 0030](docs/adr/0030-route-response-contract.md)).
 
 ## Commands
 

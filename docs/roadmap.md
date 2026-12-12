@@ -88,11 +88,12 @@ Project skeleton (ADR 0015, ADR 0020):
 
 ### M3. API
 
-- [ ] `GET /api/v1/route` with GeoJSON (ADR 0012)
-- [ ] `GET /api/v1/route/map` with Leaflet (ADR 0012)
-- [ ] Error mapping (ADR 0011)
-- [ ] OpenAPI schema and Swagger UI (ADR 0002)
-- [ ] Route cache and timings (ADR 0013)
+- [x] `GET /api/v1/route` with GeoJSON, contract of ADR 0030 (ADR 0012)
+- [x] `GET /api/v1/route/map` with Leaflet 1.9.4 (ADR 0012, ADR 0031)
+- [x] Error mapping, one error body (ADR 0011, ADR 0030)
+- [x] OpenAPI schema and Swagger UI for the route endpoint (ADR 0002)
+- [x] Route cache, one call per second across workers, timings and `Server-Timing`, worker
+      warm-up (ADR 0013, ADR 0031)
 
 ### M4. Quality and delivery
 
