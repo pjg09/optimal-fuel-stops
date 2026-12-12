@@ -27,7 +27,8 @@ services:
     environment:
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-insecure-key-for-local-development-only}
       DJANGO_DEBUG: ${DJANGO_DEBUG:-false}
-      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      # "app" is the service name: make benchmark calls the server through it.
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,app}
       POSTGRES_HOST: db
       POSTGRES_DB: ${POSTGRES_DB:-fuel}
       POSTGRES_USER: ${POSTGRES_USER:-fuel}
