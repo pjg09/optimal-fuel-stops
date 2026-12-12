@@ -36,7 +36,8 @@ The answer starts with a summary (distance, fuel cost, gallons, stops), then the
 order with their station, gallons, price and cost, a GeoJSON map, and the time of each step
 ([ADR 0030](docs/adr/0030-route-response-contract.md)). Errors share one body,
 `{"error": {"code", "message"}}`, with 400 for an input that cannot be used, 422 when no plan
-exists, and 502, 503 or 504 when the routing service fails, is busy or is slow.
+exists, and 502, 503 or 504 when the routing service fails, is busy or is slow. This contract is
+stable since version 1.0.0: a change to it needs a new major version.
 
 ## How it works
 
