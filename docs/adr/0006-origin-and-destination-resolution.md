@@ -1,6 +1,6 @@
 # 0006. Origin and destination resolution
 
-- Status: Accepted
+- Status: Accepted, amended by 0025
 - Date: 2026-12-10
 
 ## Context

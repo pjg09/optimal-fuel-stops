@@ -1,6 +1,6 @@
 # 0026. OSRM adapter
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-11
 - Amends: [0011](0011-unreachable-segments-and-errors.md) (status of a route that does not exist)
 

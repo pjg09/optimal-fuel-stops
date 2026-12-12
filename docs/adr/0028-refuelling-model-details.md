@@ -1,6 +1,6 @@
 # 0028. Refuelling model details
 
-- Status: Proposed
+- Status: Accepted, amended by 0029
 - Date: 2026-12-11
 - Amends: [0007](0007-optimal-refuelling-algorithm.md) (complexity, tie rules, literature) and
   [0008](0008-initial-fuel.md) (the start allowance left pending)

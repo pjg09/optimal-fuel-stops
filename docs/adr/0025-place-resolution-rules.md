@@ -1,6 +1,6 @@
 # 0025. Place resolution rules
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-11
 - Amends: [0006](0006-origin-and-destination-resolution.md) (how a place and a point are checked)
 

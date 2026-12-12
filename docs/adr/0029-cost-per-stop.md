@@ -1,6 +1,6 @@
 # 0029. A cost per stop
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-11
 - Amends: [0007](0007-optimal-refuelling-algorithm.md) (no per-stop cost, the algorithm) and
   [0028](0028-refuelling-model-details.md) (the comparison with the greedy plan)

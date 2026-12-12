@@ -1,6 +1,6 @@
 # 0010. In-memory spatial filtering
 
-- Status: Accepted
+- Status: Accepted, amended by 0027
 - Date: 2026-12-10
 
 ## Context

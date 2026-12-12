@@ -1,6 +1,6 @@
 # 0008. Initial fuel in the tank
 
-- Status: Accepted
+- Status: Accepted, amended by 0028
 - Date: 2026-12-10
 
 ## Context

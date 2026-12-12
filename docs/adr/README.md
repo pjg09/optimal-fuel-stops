@@ -27,12 +27,12 @@ those answers and their trade-offs live.
 | [0003](0003-station-dataset-normalization.md) | Station dataset normalization | Accepted |
 | [0004](0004-tiered-station-geolocation.md) | Tiered station geolocation | Accepted, amended by 0023 and 0024 |
 | [0005](0005-routing-provider.md) | Routing provider | Accepted |
-| [0006](0006-origin-and-destination-resolution.md) | Origin and destination resolution | Accepted |
-| [0007](0007-optimal-refuelling-algorithm.md) | Optimal refuelling algorithm | Accepted |
-| [0008](0008-initial-fuel.md) | Initial fuel in the tank | Accepted |
-| [0009](0009-route-corridor-and-linear-referencing.md) | Route corridor and linear referencing | Accepted |
-| [0010](0010-in-memory-spatial-filtering.md) | In-memory spatial filtering | Accepted |
-| [0011](0011-unreachable-segments-and-errors.md) | Unreachable segments and error responses | Accepted |
+| [0006](0006-origin-and-destination-resolution.md) | Origin and destination resolution | Accepted, amended by 0025 |
+| [0007](0007-optimal-refuelling-algorithm.md) | Optimal refuelling algorithm | Accepted, amended by 0028 and 0029 |
+| [0008](0008-initial-fuel.md) | Initial fuel in the tank | Accepted, amended by 0028 |
+| [0009](0009-route-corridor-and-linear-referencing.md) | Route corridor and linear referencing | Accepted, amended by 0027 |
+| [0010](0010-in-memory-spatial-filtering.md) | In-memory spatial filtering | Accepted, amended by 0027 |
+| [0011](0011-unreachable-segments-and-errors.md) | Unreachable segments and error responses | Accepted, amended by 0026 |
 | [0012](0012-api-contract-and-map-output.md) | API contract and map output | Accepted |
 | [0013](0013-caching-and-latency-measurement.md) | Caching and latency measurement | Accepted |
 | [0014](0014-testing-strategy-and-ci.md) | Testing strategy and CI | Accepted |
@@ -46,8 +46,8 @@ those answers and their trade-offs live.
 | [0022](0022-station-storage-and-loading.md) | Station storage and loading | Accepted |
 | [0023](0023-geolocation-sources-and-outputs.md) | Geolocation sources, outputs and review records | Accepted, amended by 0024 |
 | [0024](0024-brand-evidence-and-review-scope.md) | Brand evidence settles conflicting tiers, and the scope of manual review | Accepted |
-| [0025](0025-place-resolution-rules.md) | Place resolution rules | Proposed |
-| [0026](0026-osrm-adapter.md) | OSRM adapter | Proposed |
-| [0027](0027-corridor-parameters.md) | Corridor parameters and station arrays | Proposed |
-| [0028](0028-refuelling-model-details.md) | Refuelling model details | Proposed |
-| [0029](0029-cost-per-stop.md) | A cost per stop | Proposed |
+| [0025](0025-place-resolution-rules.md) | Place resolution rules | Accepted |
+| [0026](0026-osrm-adapter.md) | OSRM adapter | Accepted |
+| [0027](0027-corridor-parameters.md) | Corridor parameters and station arrays | Accepted |
+| [0028](0028-refuelling-model-details.md) | Refuelling model details | Accepted, amended by 0029 |
+| [0029](0029-cost-per-stop.md) | A cost per stop | Accepted |

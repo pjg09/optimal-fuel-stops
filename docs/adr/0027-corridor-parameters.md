@@ -1,6 +1,6 @@
 # 0027. Corridor parameters and station arrays
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-11
 - Amends: [0009](0009-route-corridor-and-linear-referencing.md) (simplification, final widths)
   and [0010](0010-in-memory-spatial-filtering.md) (when the arrays are loaded)
