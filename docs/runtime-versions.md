@@ -17,6 +17,7 @@ and whenever a version changes.
 | psycopg | 3.3.10 | `uv.lock` | 2026-12-11 |
 | NumPy | 2.5.5 (wheels for CPython 3.15) | `uv.lock` | 2026-12-11 |
 | pytest / pytest-django | 9.2.0 / 4.14.0 (declares Django 6.0, tested on 6.1) | `uv.lock` | 2026-12-11 |
+| mutmut | 3.10.0 (declares and runs on Python 3.15) | `uv.lock` | 2026-12-11 |
 | coverage / hypothesis | 7.18.0 / 6.173.2 | `uv.lock` | 2026-12-11 |
 | ruff | 0.17.7 | `Makefile` | 2026-12-11 |
 | shellcheck | 0.12.0 | `Makefile` | 2026-12-11 |

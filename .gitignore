@@ -130,3 +130,6 @@ node_modules/
 *.bak
 *.orig
 *.rej
+
+# mutmut working copy (make mutation)
+mutants/

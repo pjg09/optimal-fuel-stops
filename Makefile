@@ -37,7 +37,7 @@ SHELL_SCRIPTS := scripts/check-commit-message.sh scripts/check-ci-policy.sh \
 TOOL := docker run --rm --user $(HOST_UID):$(HOST_GID) -v $(CURDIR):/repo -w /repo
 
 .PHONY: help up down logs shell test coverage-markdown lock lint lint-python lint-shell \
-	lint-workflows format policy release-check osm-extract locate-stations export-states record-routes smoke hooks
+	lint-workflows format policy release-check osm-extract locate-stations export-states record-routes smoke mutation hooks
 
 help: ## List the available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -100,6 +100,9 @@ record-routes: ## Call the public OSRM server once per route and save the test f
 
 smoke: ## One live call to the routing service, compared with the recording (not part of make test)
 	$(COMPOSE) run --rm --build --no-deps -T app python manage.py smoke_routing
+
+mutation: ## Mutation testing of the optimizer, slow and not part of make test (ADR 0019)
+	$(COMPOSE) run --rm --build --no-deps -T app sh -c 'rm -rf mutants && mutmut run --max-children 8 && mutmut results'
 
 hooks: ## Enable the commit message hook in this clone
 	git config core.hooksPath .githooks

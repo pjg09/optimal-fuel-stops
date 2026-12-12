@@ -18,3 +18,4 @@ htmlcov/
 .ruff_cache/
 .hypothesis/
 .mypy_cache/
+mutants/

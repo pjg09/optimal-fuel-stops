@@ -18,6 +18,7 @@ dependencies = [
 dev = [
     "coverage>=7.18.0,<8",
     "hypothesis>=6.173.2,<7",
+    "mutmut>=3.10.0,<4",
     "pytest>=9.2.0,<10",
     "pytest-django>=4.14.0,<5",
 ]
@@ -59,3 +60,11 @@ omit = [
 
 [tool.coverage.report]
 show_missing = true
+
+[tool.mutmut]
+# Mutation testing of the optimizer (ADR 0019): `make mutation`, on demand, never gating a release.
+# mutmut copies these paths to mutants/ and runs the optimizer's tests against each mutant.
+source_paths = ["planner/"]
+only_mutate = ["planner/refuelling.py"]
+also_copy = ["config/", "api/", "places/", "routing/", "stations/"]
+pytest_add_cli_args_test_selection = ["tests/planner/test_refuelling.py"]
