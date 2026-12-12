@@ -367,18 +367,23 @@ def test_start_fuel_can_reach_a_first_station_beyond_the_allowance():
     assert plan == Plan((Purchase(0, 300.0),))
 
 
+WITHIN_REACH = "No fuel station within reach between mile 0.0 and mile 600.0."
+NO_STATION = "There is no fuel station along the route to reach the destination."
+
+
 @pytest.mark.parametrize(
-    ("length", "pairs", "gap"),
+    ("length", "pairs", "gap", "message"),
     [
-        (700, [(0, 3), (600, 3)], (0.0, 600.0)),  # between two stations
-        (600, [(0, 3)], (0.0, 600.0)),  # from the last station to the destination
-        (300, [], (0.0, 300.0)),  # no station at all
+        (700, [(0, 3), (600, 3)], (0.0, 600.0), WITHIN_REACH),  # between two stations
+        (600, [(0, 3)], (0.0, 600.0), WITHIN_REACH),  # last station to the destination
+        (300, [], (0.0, 300.0), NO_STATION),  # no station at all
     ],
 )
-def test_a_stretch_longer_than_a_tank_is_reported(length, pairs, gap):
+def test_a_stretch_longer_than_a_tank_is_reported(length, pairs, gap, message):
     with pytest.raises(NoFeasiblePlan) as error:
         optimal_plan(length, stations(*pairs))
     assert (error.value.gap_start, error.value.gap_end) == gap
+    assert str(error.value) == message
 
 
 def test_on_equal_prices_the_free_rule_goes_to_the_farthest_station():
@@ -413,15 +418,19 @@ def test_the_greedy_plan_fills_up_where_the_optimum_buys_just_enough():
 @pytest.mark.parametrize(
     ("arguments", "message"),
     [
-        ({"start_fuel": -1}, "start fuel must be between 0 and 500"),
-        ({"start_fuel": 501}, "start fuel must be between 0 and 500"),
-        ({"allowance": 600}, "start allowance must be between 0 and 500"),
-        ({"candidates": stations((10, 3), (5, 3))}, "ordered by position"),
-        ({"candidates": stations((-1, 3))}, "must lie on the route"),
-        ({"candidates": stations((101, 3))}, "must lie on the route"),
+        ({"start_fuel": -1}, "the start fuel must be between 0 and 500 miles"),
+        ({"start_fuel": 501}, "the start fuel must be between 0 and 500 miles"),
+        ({"allowance": 600}, "the start allowance must be between 0 and 500 miles"),
+        (
+            {"candidates": stations((10, 3), (5, 3))},
+            "the candidates must be ordered by position",
+        ),
+        ({"candidates": stations((-1, 3))}, "every candidate must lie on the route"),
+        ({"candidates": stations((101, 3))}, "every candidate must lie on the route"),
     ],
 )
 def test_inputs_only_a_bug_could_produce_are_rejected(arguments, message):
     call = {"length": 100, "candidates": stations((0, 3)), **arguments}
-    with pytest.raises(ValueError, match=message):
+    with pytest.raises(ValueError) as error:
         optimal_plan(**call)
+    assert str(error.value) == message
