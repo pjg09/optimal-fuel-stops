@@ -346,6 +346,7 @@ def test_the_map_page_draws_the_route(client, provider):
     assert '<script id="route-map" type="application/json">' in page
     assert "OpenStreetMap</a> contributors" in page
     assert response.has_header("Server-Timing")
+    assert response["Referrer-Policy"] == "strict-origin-when-cross-origin"
 
 
 def test_the_map_page_explains_an_error_with_its_status(client, provider):

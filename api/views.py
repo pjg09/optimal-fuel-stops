@@ -89,4 +89,7 @@ class RouteMapView(View):
         document, timings = outcome
         response = render(request, "api/route_map.html", {"route": document})
         response["Server-Timing"] = server_timing(timings)
+        # OpenStreetMap's tile servers refuse requests without a Referer. Django's default policy,
+        # same-origin, sends none to them; this one sends the page's origin only.
+        response["Referrer-Policy"] = "strict-origin-when-cross-origin"
         return response
